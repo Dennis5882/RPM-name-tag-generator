@@ -26,7 +26,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="vendor/xlsx-0.20.3.full.min.js"></script>
 <!-- 방문 집계: Vercel Web Analytics (Vercel 프로젝트 > Analytics 탭에서 확인) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -34,6 +34,55 @@
 <!-- 릴리즈 노트 원본: 배포할 때마다 맨 앞에 새 버전을 추가 (date·time = 배포 시각, 한국 시간). CHANGELOG.md·GitHub 릴리즈도 여기서 생성 -->
 <script type="application/json" id="release-data">
 [
+ {
+  "version": "1.7.5",
+  "date": "2026-12-17",
+  "time": "11:35",
+  "title": "코드 리뷰 반영 (인쇄 정확도·안정성)",
+  "notify": false,
+  "changes": [
+   {
+    "type": "improve",
+    "text": "상세 표기에서도 이름이 명찰 폭을 넘으면 글자 크기가 자동으로 줄어들어요 (이전에는 긴 영문 이름이 잘렸어요)."
+   },
+   {
+    "type": "improve",
+    "text": "PDF를 만들지 못하면 이유와 해결 방법을 알려줘요."
+   },
+   {
+    "type": "improve",
+    "text": "엑셀 파일을 읽는 모듈을 보안 문제가 해결된 버전으로 올렸어요."
+   },
+   {
+    "type": "fix",
+    "text": "행사명을 비우고 적용해도 명찰에 예시 문구(MIDAS SQUARE 1991)가 인쇄되던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "제목 행 없이 ‘성 | 이름 | 소속’ 또는 ‘성명 | 소속’을 붙여넣으면 엉뚱한 칸에 들어가던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "다른 행사 명단을 이어서 붙여넣으면 기존 사람의 행사명까지 바뀌던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "사람마다 행사명이 따로 있는 명단에서 행사명 ‘적용’이 먹지 않던 문제를 고쳤어요. 이제 모두 바꿀지 물어봐요."
+   },
+   {
+    "type": "fix",
+    "text": "생성 전 검사가 선택한 폰트에 없는 글자(태국어·희귀 한자 등)를 놓치던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "왼쪽 패널의 스크롤바가 너비 조절 손잡이에 가려 잡기 어렵던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "배경을 직접 업로드한 뒤 명찰 크기를 바꾸면 미리보기가 템플릿 배경으로 바뀌던 문제를 고쳤어요."
+   }
+  ]
+ },
  {
   "version": "1.7.4",
   "date": "2026-11-11",
@@ -409,8 +458,8 @@
 body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;font-size:14px;}
 .app{display:grid;grid-template-columns:var(--sbw,400px) 1fr;min-height:100vh;}
 /* 왼쪽 패널 너비 조절 손잡이 */
-.sb-resizer{position:fixed;top:0;left:calc(var(--sbw,400px) - 4px);width:9px;height:100vh;cursor:col-resize;z-index:50;touch-action:none;outline:none;}
-.sb-resizer::after{content:'';position:absolute;left:3px;top:0;width:3px;height:100%;background:transparent;transition:background .15s;}
+.sb-resizer{position:fixed;top:0;left:var(--sbw,400px);width:9px;height:100vh;cursor:col-resize;z-index:50;touch-action:none;outline:none;}
+.sb-resizer::after{content:'';position:absolute;left:0;top:0;width:3px;height:100%;background:transparent;transition:background .15s;}
 .sb-resizer:hover::after,.sb-resizer:focus-visible::after,.sb-resizer.drag::after{background:var(--pr);}
 body.sb-dragging{cursor:col-resize;user-select:none;}
 .bg-tab{white-space:nowrap;}
@@ -1283,21 +1332,33 @@ function doPaste(txt,sr,sf){
     const recs=impBuild({aoa,hdr:d.hdr,map:d.map,r0:0});
     if(!recs.length){toast('붙여넣은 표에 사람이 없어요');return;}
     const evs=[...new Set(recs.map(r=>r.event).filter(Boolean))];
+    // 표에 다른 사람이 이미 있으면 행사명 칸(공통)은 두고, 붙여넣은 사람에게만 행사명을 넣는다
+    const others=dir.some((r,i)=>r&&(i<sr||i>=sr+recs.length)&&(r.first||r.last||r.affil));
+    const ownEv=evs.length>1||(evs.length===1&&others&&evs[0]!==getEv());
     recs.forEach((r,k)=>{
       const row={first:r.first,last:r.last,affil:r.affil};
-      if(evs.length>1&&r.event)row.event=r.event;
+      if(ownEv&&r.event)row.event=r.event;
       dir[sr+k]=row;
     });
-    if(evs.length===1)document.getElementById('ev-inp').value=evs[0];
-    msg=`제목 행을 인식해 ${recs.length}명을 넣었어요 (성·이름·소속 자동 맞춤)`+autoNameStyle(recs);
+    if(evs.length===1&&!ownEv)document.getElementById('ev-inp').value=evs[0];
+    msg=`제목 행을 인식해 ${recs.length}명을 넣었어요 (성·이름·소속 자동 맞춤)`+(ownEv&&evs.length===1?` · 행사명 "${evs[0]}"은 붙여넣은 사람에게만 적용`:'')+autoNameStyle(recs);
   }else{
-    const fields=['first','last','affil'],sc=Math.max(0,fields.indexOf(sf));
+    let fields=['first','last','affil'],split=false;
+    const sc=Math.max(0,fields.indexOf(sf));
+    if(sc===0&&maxLen(aoa)>=2){ // 첫 칸부터 여러 열을 붙여넣으면 내용으로 성·이름 순서를 추정
+      if(d.map.last===0)fields=['last','first','affil'];
+      else if(d.map.last==='split'){ // '성명 | 소속'. 영문 두 열은 '이름 | 성'과 구분할 수 없어 칸 순서대로 둔다
+        const nm=aoa.map(r=>String(r[0]??'').trim()).filter(Boolean);
+        if(nm.filter(x=>CJK_NAME.test(x)).length/(nm.length||1)>=0.5){fields=['first','affil'];split=true;}
+      }
+    }
     aoa.forEach((cols,ri)=>{
       const ri2=sr+ri;
       while(dir.length<=ri2)dir.push({first:'',last:'',affil:''});
       cols.forEach((v,c2)=>{const fi=sc+c2;if(fi<fields.length)dir[ri2][fields[fi]]=String(v).trim();});
+      if(split)Object.assign(dir[ri2],splitName(dir[ri2].first));
     });
-    msg=`${aoa.length}행 붙여넣기 완료`;
+    msg=`${aoa.length}행 붙여넣기 완료`+(split?' · 성명을 성과 이름으로 나눴어요':fields[0]==='last'?' · 첫 열을 성으로 넣었어요':'');
   }
   for(let i=0;i<dir.length;i++)if(!dir[i])dir[i]={first:'',last:'',affil:''};
   renderDir();syncRows();toast(msg);
@@ -1342,6 +1403,8 @@ function pickCol(types,hdrs,t){
   }
   return c[0];
 }
+// i번째 열이 대부분 한글·한자 한 글자인지 (= 성 열로 추정)
+const isOneCharCol=(aoa,i)=>{const v=aoa.map(r=>String(r?.[i]??'').trim()).filter(Boolean);return v.length>0&&v.filter(x=>/^[가-힣\u4e00-\u9fff]$/.test(x)).length/v.length>=0.6;};
 const maxLen=aoa=>aoa.reduce((m,r)=>Math.max(m,r?r.length:0),0);
 function impDetect(aoa){
   // 제목 행 후보: 이름 계열(성·이름·성명) 제목이 있어야 하고, 성(姓)처럼 데이터로도 흔한 '성' 한 칸만으로는 인정하지 않는다
@@ -1355,11 +1418,9 @@ function impDetect(aoa){
   }
   const nCol=maxLen(aoa);
   if(best<0){ // 제목 행이 없으면: 한 글자(한글·한자)가 대부분인 열을 성으로, 아니면 직접 입력 표와 같은 이름·성·소속 순서
-    if(nCol>=3){
-      const body=aoa.filter(r=>r&&r.some(c=>String(c??'').trim()));
-      const oneChar=i=>{const v=body.map(r=>String(r[i]??'').trim()).filter(Boolean);return v.length>0&&v.filter(x=>/^[가-힣\u4e00-\u9fff]$/.test(x)).length/v.length>=0.6;};
-      return oneChar(0)&&!oneChar(1)?{hdr:-1,map:{last:0,first:1,affil:2,event:-1}}:{hdr:-1,map:{first:0,last:1,affil:2,event:-1}};
-    }
+    const one0=isOneCharCol(aoa,0),one1=isOneCharCol(aoa,1);
+    if(nCol>=3)return one0&&!one1?{hdr:-1,map:{last:0,first:1,affil:2,event:-1}}:{hdr:-1,map:{first:0,last:1,affil:2,event:-1}};
+    if(nCol===2&&one0!==one1)return {hdr:-1,map:{last:one0?0:1,first:one0?1:0,affil:-1,event:-1}}; // 성 | 이름 두 열
     return {hdr:-1,map:{first:0,last:'split',affil:nCol>1?1:-1,event:-1}};
   }
   const hdrs=aoa[best].map(x=>String(x??'').trim()),types=hdrs.map(classifyHeader);
@@ -1641,7 +1702,16 @@ function downloadTemplate(){
 function showSt(msg,type,id='sheet-status'){const el=document.getElementById(id);el.textContent=msg;el.className='sh-st '+type;}
 
 function getEv(){return document.getElementById('ev-inp').value.trim();}
-function applyEv(silent=false){syncRows();const ev=getEv();if(!silent)toast(ev?'"'+ev+'" 적용됨':'행사명 초기화');}
+function applyEv(silent=false){
+  const ev=getEv(),own=silent?[]:dir.filter(r=>r.event&&r.event!==ev);
+  let kept=0;
+  if(own.length){ // 명단에서 사람마다 따로 가져온 행사명
+    if(confirm(`명단에서 가져온 행사명이 따로 있는 사람이 ${own.length}명 있어요.\n\n${ev?`모두 "${ev}"(으)로 바꿀까요?`:'모두 행사명을 지울까요?'}\n\n[취소]를 누르면 그 사람들의 행사명은 그대로 두고 나머지만 바꿔요.`))dir.forEach(r=>delete r.event);
+    else kept=own.length;
+  }
+  syncRows();
+  if(!silent)toast((ev?'"'+ev+'" 적용됨':'행사명 초기화')+(kept?` · ${kept}명은 개별 행사명 유지`:''));
+}
 
 function initGrid(){
   const set=BGS[bgT],grid=document.getElementById('bg-grid');grid.innerHTML='';
@@ -1870,24 +1940,24 @@ function applySize(){
   BGS.D.imgs = buildDBgs(cH);
   BGS.E.imgs = buildEBgs(cH);
   BGS.F.imgs = buildFBgs(cH);
-  if(bgT==='C'||bgT==='D'||bgT==='E'||bgT==='F'){selBg(bgI,true);}
+  if(bgMode==='template'&&(bgT==='C'||bgT==='D'||bgT==='E'||bgT==='F')){selBg(bgI,true);}
   render();toast(cWm+' × '+cHm+' mm 적용됨');
 }
 function resetSize(){document.getElementById('sz-w').value='';document.getElementById('sz-h').value='';cW=298;cH=420;cWm=105;cHm=148;const card=document.getElementById('badge-card');card.style.width='298px';card.style.height='420px';document.querySelectorAll('.bg-thumb').forEach(el=>{el.style.aspectRatio='';});document.getElementById('sz-badge').textContent='105 × 148 mm (298 × 420 px)';BGS.C.imgs = buildCBgs(420);
   BGS.D.imgs = buildDBgs(420);
   BGS.E.imgs = buildEBgs(420);
   BGS.F.imgs = buildFBgs(420);
-  if(bgT==='C'||bgT==='D'||bgT==='E'||bgT==='F'){selBg(bgI,true);}
+  if(bgMode==='template'&&(bgT==='C'||bgT==='D'||bgT==='E'||bgT==='F')){selBg(bgI,true);}
   render();toast('기본 사이즈로 초기화');}
 
 function render(){
-  const ev=getEv()||'MIDAS SQUARE 1991';
+  const ev=getEv();
   const ph=getPlaceholders();
   const r=rows.length?rows[ci]:{event:ev,first:ph.first,last:ph.last,affil:ph.affil};
   // 행 전체가 비어 있을 때만 표기 방식에 맞는 예시로 채운다 (일부만 입력된 행에 예시 이름이 섞이지 않게)
   const tr=v=>(v||'').trim(),blank=!tr(r.first)&&!tr(r.last)&&!tr(r.affil);
   const d={
-    event:r.event||ev,
+    event:r.event||ev||(blank?'MIDAS SQUARE 1991':''),
     first:blank?ph.first:tr(r.first),
     last:blank?ph.last:tr(r.last),
     affil:blank?ph.affil:tr(r.affil)
@@ -1909,6 +1979,7 @@ function render(){
 }
 
 function mW(txt,fam,wt,fs,ls){const m=document.getElementById('M');m.style.cssText='font-family:'+fam+';font-weight:'+wt+';font-size:'+fs+'px;letter-spacing:'+ls+';';m.textContent=txt;return m.offsetWidth;}
+function fitFs(txt,s,maxW,max){let fs=max;while(fs>12&&mW(txt,s.fam,s.wt,fs,s.ls)>maxW)fs--;return fs;}
 function calcFs(fn,ln,s,maxW,base){let fs=base;const isLF=nmOrd==='lf';const cmb=isLF?(ln+' '+fn).trim():null;while(fs>12){if(isLF){if(mW(cmb,s.fam,s.wt,fs,s.ls)<=maxW)break;}else{if(mW(fn,s.fam,s.wt,fs,s.ls)<=maxW&&mW(ln,s.fam,s.wt,fs,s.ls)<=maxW)break;}fs--;}return fs;}
 function toggleNameOrder(){nmOrd=nmOrd==='fl'?'lf':'fl';document.getElementById('name-order-btn').classList.toggle('active',nmOrd==='lf');render();toast(nmOrd==='lf'?'성+이름 순서로 변경':'이름+성 순서로 변경');}
 function calcEvFs(txt,max=13,fam=mainStack(),wt=600){const m=document.getElementById('ME');m.style.display='block';m.style.webkitLineClamp='unset';m.style.overflow='visible';m.style.fontFamily=fam;m.style.fontWeight=String(wt);m.style.lineHeight='0.95';let fs=max;while(fs>8){m.style.fontSize=fs+'px';m.textContent=txt;if(m.offsetHeight<=fs*0.95*2+2)break;fs-=0.5;}return fs;}
@@ -1959,6 +2030,9 @@ async function confirmExport(){
     const t0=performance.now();
     const res=await exportPDF(pmode==='all',playout);
     showResult({...res,sec:(performance.now()-t0)/1000,missing:missing.length,subst,noName:noName.length,list});
+  }catch(e){
+    console.error(e);
+    alert('PDF를 만들지 못했어요.\n\n'+(pdfDpi>150?`해상도(지금 ${pdfDpi} DPI)를 낮추거나 `:'')+'인원을 나눠서 다시 시도해 주세요. 계속 안 되면 페이지를 새로고침해 주세요.\n\n오류 내용: '+(e&&e.message||e));
   }finally{btn.disabled=false;btn.textContent='PDF 생성하기';}
 }
 async function exportPDF(all=false, layout='single'){
@@ -2035,8 +2109,10 @@ function buildCardHTML(evText, firstText, lastText, affilText, W, H, t) {
     const s = {fam:elStack('nameFont'), wt:nearestWt(elFont('nameFont'),fontCfg.weight), ls:'-0.01em'};
     const isKR = nameStyle === 'kr';
     const isLF = !isKR && nmOrd === 'lf';
-    // 폰트 크기: 국문 모드는 사용자 지정, 외국어 모드는 자동 계산
-    const fs = isKR ? Number(krCtrl.nameFs) : calcFs(firstText, lastText, s, Math.round(W*0.82), 42);
+    // 상세(한 줄): 한글·한자 이름은 성+이름 붙여서, 영문 이름은 '이름 성' 띄어쓰기
+    const krFull = CJK_NAME.test(lastText+firstText) ? `${lastText}${firstText}` : `${firstText} ${lastText}`.trim();
+    // 폰트 크기: 상세 표기는 사용자 지정(명찰 폭을 넘으면 자동 축소), 기본 표기는 자동 계산
+    const fs = isKR ? fitFs(krFull, s, W - (t==='F' ? 2*(Y_POS.F_cardPadX+Y_POS.F_cardPadL+2) : 2*Y_POS.leftMargin), Number(krCtrl.nameFs)) : calcFs(firstText, lastText, s, Math.round(W*0.82), 42);
     const evFam = elStack('evFont'), evWt = nearestWt(elFont('evFont'),600), afFam = elStack('affilFont'), afWt = nearestWt(elFont('affilFont'),500);
     const evFs = calcEvFs(evText, nameStyle==='kr' ? Number(krCtrl.evFs) : 13, evFam, evWt);
     const evDy = nameStyle==='kr' ? Number(krCtrl.evY) : 0; // +면 아래로
@@ -2044,8 +2120,7 @@ function buildCardHTML(evText, firstText, lastText, affilText, W, H, t) {
     const afFs = isKR ? Number(krCtrl.affilFs) : 13;
     const nyKr = isKR ? Number(krCtrl.nameY)  : 0; // +면 아래로
     const ayKr = isKR ? Number(krCtrl.affilY) : 0;
-    // 상세(한 줄): 한글·한자 이름은 성+이름 붙여서, 영문 이름은 '이름 성' 띄어쓰기
-    const krCombined = ftHTML(CJK_NAME.test(lastText+firstText) ? `${lastText}${firstText}` : `${firstText} ${lastText}`.trim());
+    const krCombined = ftHTML(krFull);
     const fnH = ftHTML(firstText), lnH = ftHTML(lastText), evH = ftHTML(evText), afH = ftHTML(affilText);
 
     const stFn = `font-family:${s.fam};font-size:${fs}px;font-weight:${s.wt};line-height:1.05;letter-spacing:${s.ls};white-space:nowrap;overflow:visible;padding-bottom:.05em;`;
@@ -2154,7 +2229,7 @@ function buildCardHTML(evText, firstText, lastText, affilText, W, H, t) {
 }
 
 async function renderCanvasImage(r) {
-  const evText = r.event || getEv() || 'MIDAS SQUARE 1991';
+  const evText = r.event || getEv();
   const htmlStr = buildCardHTML(evText, r.first, r.last, r.affil, cW, cH, tpl);
   
   const wrap = document.createElement('div');
@@ -2203,15 +2278,18 @@ async function renderCanvasImage(r) {
   wrap.appendChild(c);
   
   document.body.appendChild(wrap);
-  // SVG DOM 렌더링을 보장하기 위해 딜레이를 살짝 줌
-  await new Promise(res => setTimeout(res, 300)); 
-  
-  // 선택한 DPI(기본 300): 명찰 실제 크기(mm) 기준으로 배율 계산
-  const scale = (cWm / 25.4 * pdfDpi) / cW;
-  const cvs = await html2canvas(wrap, { scale, useCORS: true, backgroundColor: null });
-  document.body.removeChild(wrap);
-  
-  return cvs.toDataURL('image/png');
+  let cvs;
+  try {
+    // SVG DOM 렌더링을 보장하기 위해 딜레이를 살짝 줌
+    await new Promise(res => setTimeout(res, 300));
+    // 선택한 DPI(기본 300): 명찰 실제 크기(mm) 기준으로 배율 계산
+    const scale = (cWm / 25.4 * pdfDpi) / cW;
+    cvs = await html2canvas(wrap, { scale, useCORS: true, backgroundColor: null });
+  } finally { wrap.remove(); }
+
+  const url = cvs.toDataURL('image/png');
+  if (!url.startsWith('data:image/png')) throw new Error('명찰 이미지가 너무 커서 만들 수 없어요'); // 캔버스 한도 초과 시 'data:,'
+  return url;
 }
 
 
@@ -2309,8 +2387,13 @@ function hasGlyph(stack,wt,ch){
   if(glyphCache.has(key))return glyphCache.get(key);
   const r=hasGlyphRaw(stack,wt,ch);glyphCache.set(key,r);return r;
 }
+// 판별용 폰트: 모든 글자를 폭 2.345em으로 그린다. 폰트 묶음 끝에 붙여서 이 폭이 나오면 앞쪽 폰트에 없는 글자.
+// (대체 폰트끼리 비교하는 방식은 셋 다 같은 PC 폰트로 넘어가는 태국어·희귀 한자를 놓친다. 이 폰트를 못 쓸 때만 그 방식을 쓴다)
+let probeOk=false;
+const probeReady=new FontFace('MissProbe','url(data:font/woff;base64,d09GRgABAAAAAAJkAAoAAAAAArgAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAACQAAABgQRlIbGNtYXAAAAGQAAAARAAAAGQALrk2Z2x5ZgAAAdwAAAAlAAAANPjm+OVoZWFkAAAA9AAAADYAAAA2NqIsCGhoZWEAAAEsAAAAIAAAACQMHgj0aG10eAAAAYgAAAAGAAAABgmNAGRsb2NhAAAB1AAAAAYAAAAGABoADW1heHAAAAFMAAAAFgAAACAABAAGbmFtZQAAAgQAAABUAAAAZq1vhAZwb3N0AAACWAAAAAwAAAAgAAMAAAABAAAAAQAAPX8zl18PPPUAAwPoAAAAAOdH9DYAAAAA50f0NgBkAAAImAK8AAAAAwACAAAAAAAAeJxjYGRgYFb4b8HAwKnJkMIwkWMGA1AEBTACAE6HAyV4nGNgZGBgYGJgYQDRIBYaAAABEgALAAB4nGNg5tRknMDAysDCQBgwInPsgQBIKf7/j1O9AgMDAK2aBAwJKQBkAGQAAHicY2BgYGaAYBkgyQiluYC0DQMLgwKQZgFCkLjj//8Q8v8BMJ+BgRdMajBAABMQKzIwXAepAso/YGAQAOtgBAC1xAwVAAAADQAaAAB4nGNgZEhhYOCYwbSHgZmBwVhQUTCFw4Rpz18XBgacMgDiHAm3AAAAeJwtiFEKgCAAQ58mhD8RHaFDdAtBvIGCiCAIivdPozc2tgGKB8FCoL9cSPa5NoTS87k4/y45uE3u3bYaootpFN8wZPqUpVEJRNx0YlDwtBehYQ2ceJxjYGbACwAAfQAE)').load().then(f=>{document.fonts.add(f);probeOk=true;}).catch(()=>{});
 function hasGlyphRaw(stack,wt,ch){
   const base=stack.replace(/,\s*sans-serif$/,'');
+  if(probeOk){glyphCtx.font=`${wt} 40px ${base},MissProbe`;return Math.abs(glyphCtx.measureText(ch).width-93.8)>0.1;}
   const f=fb=>`${wt} 40px ${base},${fb}`;
   const w=fb=>{glyphCtx.font=f(fb);return glyphCtx.measureText(ch).width;};
   if(w('monospace')!==w('serif')||w('serif')!==w('cursive'))return false;
@@ -2330,7 +2413,7 @@ async function prepareFontsFor(list){
   const fonts=[...new Set([fontCfg.main,elFont('nameFont'),elFont('affilFont'),elFont('evFont'),...FALLBACK_FONTS])];
   const loads=fonts.flatMap(n=>[[n,nearestWt(n,fontCfg.weight)],[n,500],[n,600]]);
   await Promise.all(loads.map(([n,w])=>document.fonts.load(`${w} 40px ${qf(n)}`,all).catch(()=>{})));
-  await document.fonts.ready;
+  await document.fonts.ready;await probeReady;
   glyphCache.clear(); // 폰트를 새로 받았으니 이전 판별 결과는 버린다
   const subst=[],pc=[];
   list.forEach((r,i)=>{
