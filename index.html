@@ -28,6 +28,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script defer src="vendor/xlsx-0.20.3.full.min.js"></script>
 <script src="vendor/qrcode-generator-2.0.4.js"></script>
+<script defer src="vendor/moveable-0.53.0.min.js"></script>
 <!-- 방문 집계: Vercel Web Analytics (Vercel 프로젝트 > Analytics 탭에서 확인) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -35,6 +36,41 @@
 <!-- 릴리즈 노트 원본: 배포할 때마다 맨 앞에 새 버전을 추가 (date·time = 배포 시각, 한국 시간). CHANGELOG.md·GitHub 릴리즈도 여기서 생성 -->
 <script type="application/json" id="release-data">
 [
+ {
+  "version": "1.9.0",
+  "date": "2026-12-17",
+  "time": "15:00",
+  "title": "미리보기에서 바로 편집",
+  "notify": true,
+  "headline": "명찰 위에서 바로 옮기고 고칠 수 있어요",
+  "sub": "끌어서 옮기고, 모서리로 크기를 바꾸고, 더블클릭으로 글자를 고치세요",
+  "changes": [
+   {
+    "type": "new",
+    "text": "미리보기의 이름·소속·행사명·로고를 끌어서 옮길 수 있어요. 가운데나 다른 글자와 줄이 맞으면 안내선이 나타나고, 바꾼 위치는 모든 명찰에 똑같이 적용돼요."
+   },
+   {
+    "type": "new",
+    "text": "모서리의 점을 끌어 글자와 로고 크기를 바꿀 수 있어요. 긴 이름은 지금처럼 명찰 안에 들어가도록 자동으로 줄어들어요."
+   },
+   {
+    "type": "new",
+    "text": "글자를 더블클릭하면 그 자리에서 고칠 수 있어요. 명단 표에도 바로 반영돼요."
+   },
+   {
+    "type": "new",
+    "text": "되돌리기(Ctrl+Z)와 다시 하기(Ctrl+Y), 초기화 버튼을 넣었어요. 화살표 키로 조금씩 옮길 수도 있어요."
+   },
+   {
+    "type": "improve",
+    "text": "옮긴 위치를 템플릿마다 따로 기억해요. 다른 템플릿을 보고 돌아와도 그대로예요."
+   },
+   {
+    "type": "fix",
+    "text": "상세 표기에서 이름이나 소속의 ‘위치’를 바꾸면 다른 글자까지 같이 움직이거나, 일부 템플릿에서 움직이지 않던 문제를 고쳤어요."
+   }
+  ]
+ },
  {
   "version": "1.8.0",
   "date": "2026-12-17",
@@ -873,6 +909,27 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 /* 동적으로 채워질 미리보기 컨테이너 (z-index 제거: 문서 순서로 cbg 위에 자동 배치) */
 #badge-card-inner { position:absolute; inset:0; pointer-events:none; }
 
+/* 미리보기에서 바로 편집 */
+.ed-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;}
+#ed-stage{position:relative;--moveable-color:var(--pr);}
+#ed-boxes{position:absolute;inset:0;pointer-events:none;}
+.ed-box{position:absolute;pointer-events:auto;cursor:move;touch-action:none;user-select:none;outline:none;border-radius:2px;}
+.ed-box:hover,.ed-box:focus-visible{box-shadow:0 0 0 1px #fff,0 0 0 2.5px var(--pr);}
+.ed-box.sel{box-shadow:none;}
+#ed-stage .moveable-control-box{--moveable-color:var(--pr);z-index:5;}
+#ed-stage .moveable-control{width:12px;height:12px;margin-top:-6px;margin-left:-6px;}
+#ed-pop{position:absolute;z-index:10;width:250px;padding:12px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r12);box-shadow:0 8px 28px rgba(0,0,0,.18);}
+.ed-pop-f{display:flex;gap:8px;}.ed-pop-f label{flex:1;min-width:0;font-size:11px;font-weight:600;color:var(--t3);}
+.ed-pop-f input,.ed-pop-f textarea{display:block;width:100%;margin-top:4px;padding:8px;box-sizing:border-box;border:1.5px solid var(--bd);border-radius:var(--r8);font:500 14px 'Pretendard',sans-serif;color:var(--t1);outline:none;resize:vertical;}
+.ed-pop-f input:focus,.ed-pop-f textarea:focus{border-color:var(--pr);}
+.ed-pop-b{display:flex;align-items:center;gap:6px;margin-top:10px;}.ed-pop-b small{flex:1;font-size:11px;color:var(--t3);}
+.ed-pop-b button,.ed-bar button{height:28px;padding:0 10px;border:1px solid var(--bd);border-radius:var(--r8);background:var(--sf);font:600 12px 'Pretendard',sans-serif;color:var(--t2);cursor:pointer;white-space:nowrap;}
+.ed-pop-b button.ok{background:var(--pr);border-color:var(--pr);color:#fff;}
+.ed-bar{display:flex;align-items:center;gap:6px;}
+.ed-bar button:hover:not(:disabled){border-color:var(--pr);color:var(--pr);}.ed-bar button:disabled{opacity:.35;cursor:default;}
+#ed-undo,#ed-redo{font-size:15px;padding:0 8px;}
+#ed-st{font-size:12px;color:var(--t3);padding:0 6px;white-space:nowrap;}
+
 /* UI 버튼들 */
 .nav-row{display:flex;align-items:center;gap:12px;}
 .nav-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bd);background:var(--sf);color:var(--t2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
@@ -985,7 +1042,7 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 </svg></div><div class="mode-label">구글 시트</div></div><div class="mode-card" id="mode-file" onclick="switchMode('file')"><div class="mode-icon"><svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg></div><div class="mode-label">파일 업로드</div></div></div><div id="panel-direct"><div class="dt-wrap"><table class="dt"><thead><tr><th class="cn">#</th><th>이름</th><th>성</th><th>소속</th><th class="cq">QR</th><th class="cx"></th></tr></thead><tbody id="dt-body"></tbody></table></div><div class="row-btns"><button class="add-row" onclick="addRow()">+ 행 추가</button><button class="reset-row" onclick="resetRows()">초기화</button></div></div><div id="panel-sheet" style="display:none"><div class="sh-row"><input class="sh-inp" id="sheet-url" type="text" placeholder="구글 시트 공유 링크 붙여넣기" onkeydown="if(event.key==='Enter')loadSheet()"><button class="imp-btn" onclick="loadSheet()">불러오기</button></div><div class="imp-hint">시트 공유 설정을 <b>‘링크가 있는 모든 사용자 · 뷰어’</b>로 바꿔주세요. 원하는 탭을 연 상태에서 링크를 복사하면 그 탭을 불러옵니다.</div><div id="sheet-status" class="sh-st"></div></div><div id="panel-file" style="display:none"><label class="drop-zone" id="drop-zone"><input type="file" id="imp-file" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none" onchange="handleImpFile(this.files[0]);this.value=''"><svg width="26" height="26" viewBox="0 0 22 22" fill="none"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg><div class="dz-t">엑셀·CSV 파일을 끌어다 놓거나 클릭</div><div class="dz-s">.xlsx · .xls · .csv</div><div class="dz-s">아웃룩 메일의 첨부파일도 바로 끌어다 놓을 수 있어요</div></label><button class="imp-tpl" onclick="downloadTemplate()">양식 파일 받기 (성 · 이름 · 소속)</button><div id="file-status" class="sh-st"></div><div class="paste-or">또는 엑셀에서 복사해서 붙여넣기</div><div class="paste-lbl">회사 보안 때문에 파일이 안 올라가면 <kbd>Ctrl</kbd>+<kbd>C</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd></div><textarea class="paste-box" id="paste-box" rows="3" placeholder="엑셀에서 제목 행(성·이름·소속)을 포함해 표를 드래그해 복사한 뒤, 여기를 클릭하고 붙여넣으세요"></textarea></div><div id="imp-box" class="imp-box" style="display:none"></div></div>
   <div class="sec"><div class="sec-lbl">표기 방식</div>
     <div class="mode-tabs"><button class="mode-tab active" id="ns-foreign" onclick="switchNameStyle('foreign')">기본</button><button class="mode-tab" id="ns-kr" onclick="switchNameStyle('kr')">상세</button></div>
-    <div id="ns-panel-foreign" class="panel-collapse open"><div class="panel-inner"><div class="ft-hint" style="margin-bottom:8px">이름·성을 두 줄로 크게, 글자 크기는 명찰 폭에 맞춰 자동이에요.</div><button class="name-order-btn" id="name-order-btn" onclick="toggleNameOrder()">이름 배치 변경</button></div></div>
+    <div id="ns-panel-foreign" class="panel-collapse open"><div class="panel-inner"><div class="ft-hint" style="margin-bottom:8px">이름·성을 두 줄로 크게, 글자 크기는 명찰 폭에 맞춰 자동이에요. 위치와 크기는 미리보기에서 바로 바꿀 수 있어요.</div><button class="name-order-btn" id="name-order-btn" onclick="toggleNameOrder()">이름 배치 변경</button></div></div>
     <div id="ns-panel-kr" class="panel-collapse"><div class="panel-inner"><div class="ft-hint" style="margin-bottom:8px">이름 한 줄 · 이름·소속·행사명의 크기, 위치, 폰트를 각각 직접 조절해요.</div><div class="kr-group"><div class="kr-ghd"><span class="kr-gname">이름</span><select class="ft-sel kr-font" id="kr-name-font" onchange="setKrFont('nameFont',this.value)" title="이름 폰트"></select></div><div class="kr-grid2"><div class="kr-ctrl"><div class="kr-lbl-row"><label class="kr-lbl">크기</label><button class="kr-reset-btn" onclick="resetKrCtrl('nameFs')" title="초기화"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a6 6 0 1 0 6-6 6.5 6.5 0 0 0-4.5 1.8L2 5.3"/><path d="M2 2v3.3h3.3"/></svg></button></div><div class="kr-row"><input type="range" min="16" max="100" step="1" id="kr-name-fs" oninput="setKrCtrl('nameFs',this.value)"><input type="number" min="16" max="100" step="1" id="kr-name-fs-n" oninput="setKrCtrl('nameFs',this.value)"></div></div><div class="kr-ctrl"><div class="kr-lbl-row"><label class="kr-lbl">위치</label><button class="kr-reset-btn" onclick="resetKrCtrl('nameY')" title="초기화"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a6 6 0 1 0 6-6 6.5 6.5 0 0 0-4.5 1.8L2 5.3"/><path d="M2 2v3.3h3.3"/></svg></button></div><div class="kr-row"><input type="range" min="-120" max="120" step="1" id="kr-name-y" oninput="setKrCtrl('nameY',this.value)"><input type="number" min="-120" max="120" step="1" id="kr-name-y-n" oninput="setKrCtrl('nameY',this.value)"></div></div></div></div><div class="kr-group"><div class="kr-ghd"><span class="kr-gname">소속</span><select class="ft-sel kr-font" id="kr-affil-font" onchange="setKrFont('affilFont',this.value)" title="소속 폰트"></select></div><div class="kr-grid2"><div class="kr-ctrl"><div class="kr-lbl-row"><label class="kr-lbl">크기</label><button class="kr-reset-btn" onclick="resetKrCtrl('affilFs')" title="초기화"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a6 6 0 1 0 6-6 6.5 6.5 0 0 0-4.5 1.8L2 5.3"/><path d="M2 2v3.3h3.3"/></svg></button></div><div class="kr-row"><input type="range" min="8" max="40" step="1" id="kr-affil-fs" oninput="setKrCtrl('affilFs',this.value)"><input type="number" min="8" max="40" step="1" id="kr-affil-fs-n" oninput="setKrCtrl('affilFs',this.value)"></div></div><div class="kr-ctrl"><div class="kr-lbl-row"><label class="kr-lbl">위치</label><button class="kr-reset-btn" onclick="resetKrCtrl('affilY')" title="초기화"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a6 6 0 1 0 6-6 6.5 6.5 0 0 0-4.5 1.8L2 5.3"/><path d="M2 2v3.3h3.3"/></svg></button></div><div class="kr-row"><input type="range" min="-120" max="120" step="1" id="kr-affil-y" oninput="setKrCtrl('affilY',this.value)"><input type="number" min="-120" max="120" step="1" id="kr-affil-y-n" oninput="setKrCtrl('affilY',this.value)"></div></div></div></div><div class="kr-group"><div class="kr-ghd"><span class="kr-gname">행사명</span><select class="ft-sel kr-font" id="kr-ev-font" onchange="setKrFont('evFont',this.value)" title="행사명 폰트"></select></div><div class="kr-grid2"><div class="kr-ctrl"><div class="kr-lbl-row"><label class="kr-lbl">크기</label><button class="kr-reset-btn" onclick="resetKrCtrl('evFs')" title="초기화"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a6 6 0 1 0 6-6 6.5 6.5 0 0 0-4.5 1.8L2 5.3"/><path d="M2 2v3.3h3.3"/></svg></button></div><div class="kr-row"><input type="range" min="8" max="30" step="0.5" id="kr-ev-fs" oninput="setKrCtrl('evFs',this.value)"><input type="number" min="8" max="30" step="0.5" id="kr-ev-fs-n" oninput="setKrCtrl('evFs',this.value)"></div></div><div class="kr-ctrl"><div class="kr-lbl-row"><label class="kr-lbl">위치</label><button class="kr-reset-btn" onclick="resetKrCtrl('evY')" title="초기화"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a6 6 0 1 0 6-6 6.5 6.5 0 0 0-4.5 1.8L2 5.3"/><path d="M2 2v3.3h3.3"/></svg></button></div><div class="kr-row"><input type="range" min="-120" max="120" step="1" id="kr-ev-y" oninput="setKrCtrl('evY',this.value)"><input type="number" min="-120" max="120" step="1" id="kr-ev-y-n" oninput="setKrCtrl('evY',this.value)"></div></div></div></div><div class="ft-hint">폰트를 ‘기본 폰트 따름’으로 두면 위 ‘폰트’ 메뉴를 써요. 행사명 크기는 최대값이고, 두 줄을 넘으면 자동으로 줄어들어요.</div>
     </div></div>
   </div>
@@ -1052,6 +1109,7 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
   </div>
 
   <div class="pv-sides" id="pv-sides" style="display:none"><button id="pvs-front" class="active" onclick="setPvSide('front')">앞면</button><button id="pvs-back" onclick="setPvSide('back')">뒷면</button></div>
+  <div class="ed-wrap"><div id="ed-stage">
   <div id="badge-card" class="badge-card" onclick="handleBadgeCardClick()">
     <div id="badge-back" onclick="backClick(event)"></div>
     <div class="cbg-color" id="cbg-color" style="display:none;"></div>
@@ -1063,6 +1121,16 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
       <div class="empty-overlay-hint">PNG · JPG · PDF</div>
     </div>
   </div>
+  <div id="ed-boxes"></div>
+  <div id="ed-pop" role="dialog" aria-label="글자 수정" style="display:none"></div>
+  </div>
+  <div class="ed-bar" id="ed-bar">
+    <button type="button" id="ed-undo" onclick="edHist(false)" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기" disabled>↶</button>
+    <button type="button" id="ed-redo" onclick="edHist(true)" title="다시 하기 (Ctrl+Y)" aria-label="다시 하기" disabled>↷</button>
+    <span id="ed-st" aria-live="polite"></span>
+    <button type="button" id="ed-edit" onclick="edOpen(edSel)" style="display:none">글자 수정</button>
+    <button type="button" id="ed-reset" onclick="edReset()" title="이 템플릿의 위치와 글자 크기를 처음으로" disabled>초기화</button>
+  </div></div>
 
   <div class="nav-row">
     <button class="nav-btn" id="prev-btn" onclick="goNav(-1)" disabled>&#8249;</button>
@@ -1254,9 +1322,15 @@ const AGENDA_SAMPLE='10:00\t등록 및 접수\n10:30\t환영 인사\n11:00\t기�
 let pvSide='front';
 let bgMode='template', customBgUrl=null, customShowEvent=true, customShowLogo=true, customTextColor='#fff';
 let nameStyle='foreign';
-const KR_DEFAULTS={nameFs:70, affilFs:15, nameY:0, affilY:0, evFs:13, evY:0};
+const KR_FS_DEFAULTS={nameFs:70, affilFs:15, evFs:13}; // 상세 표기 글자 크기
+const BS_DEFAULTS={nameFs:42, affilFs:13, evFs:13};    // 기본 표기 글자 크기 (이름은 폭에 맞춰 자동 축소)
+// 요소 위치: 템플릿 기본 자리에서 옮긴 거리(px, +면 오른쪽·아래). 자리가 템플릿마다 달라 따로 기억한다
+const POS_DEFAULTS={nameX:0,nameY:0,affilX:0,affilY:0,evX:0,evY:0,logoX:0,logoY:0,logoH:13};
+let posBy={},bsCtrl={...BS_DEFAULTS};
+const curPos=()=>posBy[tpl]||(posBy[tpl]={...POS_DEFAULTS});
+const KR_DEFAULTS={...KR_FS_DEFAULTS, nameY:0, affilY:0, evY:0};
 const KR_FONT_DEFAULTS={nameFont:'', affilFont:'', evFont:''}; // '' = 기본 폰트 따름
-let krCtrl={...KR_DEFAULTS,...KR_FONT_DEFAULTS};
+let krCtrl={...KR_FS_DEFAULTS,...KR_FONT_DEFAULTS};
 let cW=298,cH=420,cWm=105,cHm=148;
 
 async function init(){
@@ -1850,7 +1924,7 @@ function switchBgMode(m){
   } else {
     tpl='custom';
     applyCustomBg();
-    render();
+    render();initKrControls();edClamp();
     animatePanel(cusPanel.querySelector('.panel-inner'));
   }
   updateBadgeEmptyState();
@@ -1984,24 +2058,19 @@ function switchNameStyle(s){
 function initKrControls(){
   // UI 값 동기화 (최초 표시 시)
   for(const k of Object.keys(KR_DEFAULTS)){
-    const v=krCtrl[k];
+    const v=k in KR_FS_DEFAULTS?krCtrl[k]:Math.round(curPos()[k]);
     const r=document.getElementById('kr-'+kebab(k));
     const n=document.getElementById('kr-'+kebab(k)+'-n');
     if(r) r.value=v;
-    if(n) n.value=v;
+    if(n&&n!==document.activeElement) n.value=v;
   }
 }
 function kebab(s){return s.replace(/([a-z])([A-Z])/g,'$1-$2').replace(/Fs$/,'fs').replace(/Y$/,'y').toLowerCase();}
 
 function setKrCtrl(field,value){
   const v=Number(value);
-  if(Number.isNaN(v))return;
-  krCtrl[field]=v;
-  const r=document.getElementById('kr-'+kebab(field));
-  const n=document.getElementById('kr-'+kebab(field)+'-n');
-  if(r && r.value!=String(v)) r.value=v;
-  if(n && n.value!=String(v)) n.value=v;
-  render();
+  if(Number.isNaN(v)||value==='')return;
+  edDo(()=>{(field in KR_FS_DEFAULTS?krCtrl:curPos())[field]=v;},'kr'+field);
 }
 function resetKrCtrl(field){
   if(!(field in KR_DEFAULTS))return;
@@ -2010,7 +2079,7 @@ function resetKrCtrl(field){
 
 function setTpl(t){
   tpl=t;
-  render();
+  render();initKrControls();edClamp();
 }
 
 
@@ -2026,14 +2095,14 @@ function applySize(){
   BGS.E.imgs = buildEBgs(cH);
   BGS.F.imgs = buildFBgs(cH);
   if(bgMode==='template'&&(bgT==='C'||bgT==='D'||bgT==='E'||bgT==='F')){selBg(bgI,true);}
-  render();toast(cWm+' × '+cHm+' mm 적용됨');
+  edSelect(null);render();edClamp();toast(cWm+' × '+cHm+' mm 적용됨');
 }
 function resetSize(){document.getElementById('sz-w').value='';document.getElementById('sz-h').value='';cW=298;cH=420;cWm=105;cHm=148;const card=document.getElementById('badge-card');card.style.width='298px';card.style.height='420px';document.querySelectorAll('.bg-thumb').forEach(el=>{el.style.aspectRatio='';});document.getElementById('sz-badge').textContent='105 × 148 mm (298 × 420 px)';BGS.C.imgs = buildCBgs(420);
   BGS.D.imgs = buildDBgs(420);
   BGS.E.imgs = buildEBgs(420);
   BGS.F.imgs = buildFBgs(420);
   if(bgMode==='template'&&(bgT==='C'||bgT==='D'||bgT==='E'||bgT==='F')){selBg(bgI,true);}
-  render();toast('기본 사이즈로 초기화');}
+  edSelect(null);render();edClamp();toast('기본 사이즈로 초기화');}
 
 function render(){
   const ev=getEv();
@@ -2062,13 +2131,14 @@ function render(){
     inner.classList.remove('preview-placeholder');
   }
   renderBack();
+  edSync();
 }
 
 function mW(txt,fam,wt,fs,ls){const m=document.getElementById('M');m.style.cssText='font-family:'+fam+';font-weight:'+wt+';font-size:'+fs+'px;letter-spacing:'+ls+';';m.textContent=txt;return m.offsetWidth;}
 function fitFs(txt,s,maxW,max){let fs=max;while(fs>12&&mW(txt,s.fam,s.wt,fs,s.ls)>maxW)fs--;return fs;}
 function calcFs(fn,ln,s,maxW,base){let fs=base;const isLF=nmOrd==='lf';const cmb=isLF?(ln+' '+fn).trim():null;while(fs>12){if(isLF){if(mW(cmb,s.fam,s.wt,fs,s.ls)<=maxW)break;}else{if(mW(fn,s.fam,s.wt,fs,s.ls)<=maxW&&mW(ln,s.fam,s.wt,fs,s.ls)<=maxW)break;}fs--;}return fs;}
 function toggleNameOrder(){nmOrd=nmOrd==='fl'?'lf':'fl';document.getElementById('name-order-btn').classList.toggle('active',nmOrd==='lf');render();toast(nmOrd==='lf'?'성+이름 순서로 변경':'이름+성 순서로 변경');}
-function calcEvFs(txt,max=13,fam=mainStack(),wt=600){const m=document.getElementById('ME');m.style.display='block';m.style.webkitLineClamp='unset';m.style.overflow='visible';m.style.fontFamily=fam;m.style.fontWeight=String(wt);m.style.lineHeight='0.95';let fs=max;while(fs>8){m.style.fontSize=fs+'px';m.textContent=txt;if(m.offsetHeight<=fs*0.95*2+2)break;fs-=0.5;}return fs;}
+function calcEvFs(txt,max=13,fam=mainStack(),wt=600,maxW=250){const m=document.getElementById('ME');m.style.maxWidth=maxW+'px';m.style.display='block';m.style.webkitLineClamp='unset';m.style.overflow='visible';m.style.fontFamily=fam;m.style.fontWeight=String(wt);m.style.lineHeight='0.95';let fs=max;while(fs>8){m.style.fontSize=fs+'px';m.textContent=txt;if(m.offsetHeight<=fs*0.95*2+2)break;fs-=0.5;}return fs;}
 
 function updNav(){const n=rows.length;document.getElementById('nav-pill').textContent=n?(ci+1)+' / '+n:'- / -';document.getElementById('prev-btn').disabled=ci<=0;document.getElementById('next-btn').disabled=ci>=n-1||n===0;}
 function goNav(d){ci=Math.max(0,Math.min(rows.length-1,ci+d));render();updNav();if(mode==='direct')renderDir();}
@@ -2196,7 +2266,7 @@ function renderBack(){
     showSt(p.length?`명단 ${p.length}명 중 ${n}명에 QR 값이 있어요`+(n<p.length?'. 위 표의 QR 칸을 채워 주세요':''):'명단 표의 QR 칸에 값을 넣어 주세요',n&&n===p.length?'ok':'info','qr-st');
   }
 }
-function setPvSide(s){pvSide=s;renderBack();}
+function setPvSide(s){pvSide=s;renderBack();edSync();}
 function setBackMode(m){
   back.mode=m;
   ['none','agenda','image'].forEach(x=>document.getElementById('bkm-'+x).classList.toggle('active',x===m));
@@ -2204,9 +2274,9 @@ function setBackMode(m){
   document.getElementById('back-image').style.display=m==='image'?'':'none';
   // QR은 뒷면에 들어가므로 뒷면을 끄면 QR도 끈다
   if(m==='none'&&(qrCfg.ci||qrCfg.ld)){setQr('ci',false);setQr('ld',false);toast('뒷면을 꺼서 QR도 함께 껐어요');}
-  pvSide=m==='none'?'front':'back';renderBack();
+  pvSide=m==='none'?'front':'back';renderBack();edSync();
 }
-function setBack(k,v){back[k]=v;pvSide='back';renderBack();}
+function setBack(k,v){back[k]=v;pvSide='back';renderBack();edSync();}
 function setBackColor(c){document.querySelectorAll('.bk-col').forEach(b=>b.classList.toggle('active',b.dataset.c===c));setBack('color',c);}
 function setQr(k,on){
   qrCfg[k]=on;document.getElementById('qr-'+k).checked=on;document.getElementById('qr-'+k+'-opt').style.display=on?'':'none';
@@ -2215,7 +2285,7 @@ function setQr(k,on){
   if(on)pvSide='back';
   renderBack();
 }
-function setQrOpt(k,v){qrCfg[k]=v;pvSide='back';renderBack();}
+function setQrOpt(k,v){qrCfg[k]=v;pvSide='back';renderBack();edSync();}
 async function handleBackUpload(e){
   const file=e.target.files[0];if(!file)return;
   try{
@@ -2403,33 +2473,40 @@ function buildCardHTML(evText, firstText, lastText, affilText, W, H, t) {
     // 상세(한 줄): 한글·한자 이름은 성+이름 붙여서, 영문 이름은 '이름 성' 띄어쓰기
     const krFull = CJK_NAME.test(lastText+firstText) ? `${lastText}${firstText}` : `${firstText} ${lastText}`.trim();
     // 폰트 크기: 상세 표기는 사용자 지정(명찰 폭을 넘으면 자동 축소), 기본 표기는 자동 계산
-    const fs = isKR ? fitFs(krFull, s, W - (t==='F' ? 2*(Y_POS.F_cardPadX+Y_POS.F_cardPadL+2) : 2*Y_POS.leftMargin), Number(krCtrl.nameFs)) : calcFs(firstText, lastText, s, Math.round(W*0.82), 42);
+    const p = curPos(), sz = isKR ? krCtrl : bsCtrl, mid = t==='A'||t==='custom'||t==='G';
+    // 옮긴 요소: 제자리에서 이동시키고 다른 요소 위에 그린다. 옮기지 않았으면 아무 스타일도 더하지 않는다
+    const moved = k => !!(p[k+'X']||p[k+'Y']);
+    const mv = (k,rel=true,base='') => moved(k) ? `${rel?'position:relative;':''}transform:translate(${base?`calc(${base} + ${p[k+'X']}px)`:p[k+'X']+'px'},${p[k+'Y']}px);z-index:3;` : base ? `transform:translateX(${base});` : '';
+    // 옆으로 옮기면 남는 폭이 달라진다 → 글자가 명찰 밖으로 나가지 않게 최대 폭을 줄인다
+    const room = (k,max,left) => !p[k+'X'] ? max : Math.max(20, Math.min(max, mid ? 2*(W/2-Math.abs(p[k+'X']))-6 : W-left-p[k+'X']-3));
+    const nmMax = isKR ? W - (t==='F' ? 2*(Y_POS.F_cardPadX+Y_POS.F_cardPadL+2) : 2*Y_POS.leftMargin) : Math.round(W*0.82);
+    const nmW = room('name', nmMax, t==='F' ? 26 : Y_POS.leftMargin);
+    const fs = isKR ? fitFs(krFull, s, nmW, Number(sz.nameFs)) : calcFs(firstText, lastText, s, nmW, Number(sz.nameFs));
     const evFam = elStack('evFont'), evWt = nearestWt(elFont('evFont'),600), afFam = elStack('affilFont'), afWt = nearestWt(elFont('affilFont'),500);
-    const evFs = calcEvFs(evText, nameStyle==='kr' ? Number(krCtrl.evFs) : 13, evFam, evWt);
-    const evDy = nameStyle==='kr' ? Number(krCtrl.evY) : 0; // +면 아래로
-    const evT = evDy ? `transform:translateY(${evDy}px);` : '';
-    const afFs = isKR ? Number(krCtrl.affilFs) : 13;
-    const nyKr = isKR ? Number(krCtrl.nameY)  : 0; // +면 아래로
-    const ayKr = isKR ? Number(krCtrl.affilY) : 0;
+    const evW = room('ev', Y_POS.evMaxWidth, Y_POS.leftMargin);
+    const evFs = calcEvFs(evText, Number(sz.evFs), evFam, evWt, evW);
+    const afFs = Number(sz.affilFs);
+    // F타입 소속은 오른쪽 정렬이라 왼쪽으로 옮길 때 폭이 줄어든다
+    const afMax = !p.affilX ? '' : t==='F' ? `max-width:${Math.max(20,W-26+Math.min(0,p.affilX)-3)}px;margin-left:auto;` : `max-width:${room('affil', mid?Math.round(W*0.82):W, Y_POS.leftMargin)}px;`;
     const krCombined = ftHTML(krFull);
     const fnH = ftHTML(firstText), lnH = ftHTML(lastText), evH = ftHTML(evText), afH = ftHTML(affilText);
 
     const stFn = `font-family:${s.fam};font-size:${fs}px;font-weight:${s.wt};line-height:1.05;letter-spacing:${s.ls};white-space:nowrap;overflow:visible;padding-bottom:.05em;`;
     const stLn = `${stFn} margin-top:${Y_POS.lastNameGap}px;`;
     const stAf = `font-size:${afFs}px;font-weight:${afWt};letter-spacing:0em;font-family:${afFam};`;
-    const stEv = `width:${Y_POS.evMaxWidth}px;font-size:${evFs}px;font-weight:${evWt};letter-spacing:-0.01em;text-transform:uppercase;line-height:1.2;font-family:${evFam};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;white-space:pre-wrap;`;
-    const stLogo = `height:${Y_POS.logoHeight}px;width:auto;flex-shrink:0;`;
+    const stEv = `width:${evW}px;font-size:${evFs}px;font-weight:${evWt};letter-spacing:-0.01em;text-transform:uppercase;line-height:1.2;font-family:${evFam};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;white-space:pre-wrap;`;
+    const stLogo = `height:${p.logoH}px;width:${p.logoH*47/13}px;flex-shrink:0;`; // 로고 원본 47×13
 
     // 이름 블록 빌더 — 국문/외국어(이름→성)/외국어(성+이름) 분기
     const nameBlock = (color, lnExtraGap) => {
-      const mt = nyKr ? `margin-top:${nyKr}px;` : '';
-      if(isKR) return `<div style="${stFn} color:${color}; ${mt}">${krCombined}</div>`;
-      if(isLF) return `<div style="${stFn} color:${color}; ${mt}">${ftHTML(`${lastText} ${firstText}`.trim())}</div>`;
+      const mt = mv('name');
+      if(isKR) return `<div data-ed="name" style="${stFn} color:${color}; ${mt}">${krCombined}</div>`;
+      if(isLF) return `<div data-ed="name" style="${stFn} color:${color}; ${mt}">${ftHTML(`${lastText} ${firstText}`.trim())}</div>`;
       // 이름·성 중 하나만 있으면(예: 성 칸에 성명 전체) 두 줄로 나누지 않고 한 줄로
-      if(!firstText||!lastText) return `<div style="${stFn} color:${color}; ${mt}">${fnH||lnH}</div>`;
+      if(!firstText||!lastText) return `<div data-ed="name" style="${stFn} color:${color}; ${mt}">${fnH||lnH}</div>`;
       const lnStyle = lnExtraGap!==undefined ? `${stFn} margin-top:${lnExtraGap}px;` : stFn;
-      return `<div style="${stFn} color:${color}; ${mt}">${fnH}</div>`
-        + `<div style="${lnStyle} color:${color};">${lnH}</div>`;
+      return `<div data-ed="name" style="${stFn} color:${color}; ${mt}">${fnH}</div>`
+        + `<div data-ed="name" style="${lnStyle} color:${color}; ${mt}">${lnH}</div>`;
     };
 
     let html = '';
@@ -2444,52 +2521,52 @@ function buildCardHTML(evText, firstText, lastText, affilText, W, H, t) {
         // 행사명 (커스텀 OFF / G 템플릿은 생략)
         const showEvent = !isG && (!isCustom || customShowEvent);
         if(showEvent){
-          html += `<div style="position:absolute;left:50%;top:${Y_POS.A_evTop}px;transform:translate(-50%,${evDy}px);text-align:center;color:${txtRGBA(0.9)};${stEv}">${evH}</div>`;
+          html += `<div data-ed="ev" style="position:absolute;left:50%;top:${Y_POS.A_evTop}px;${mv('ev',false,'-50%')}text-align:center;color:${txtRGBA(0.9)};${stEv}">${evH}</div>`;
         }
         html += `<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);text-align:center;width:${Math.round(W*0.82)}px;display:flex;flex-direction:column;align-items:center;gap:0px;z-index:2;">`;
         html += nameBlock(txtCol, Y_POS.A_lastNameGap);
-        html += `<div style="${stAf} margin-top:${Y_POS.A_affilGap + ayKr}px; color:${txtRGBA(0.82)};">${afH}</div>`;
+        html += `<div data-ed="affil" style="${stAf} ${afMax}margin-top:${Y_POS.A_affilGap}px; ${mv('affil')}color:${txtRGBA(0.82)};">${afH}</div>`;
         html += `</div>`;
         // 로고 (커스텀 OFF / G 템플릿은 생략)
         const showLogo = !isG && (!isCustom || customShowLogo);
         if(showLogo){
-          html += `<img src="${logoSrc}" style="position:absolute;bottom:${Y_POS.A_logoBottom}px;left:50%;transform:translateX(-50%);${stLogo}">`;
+          html += `<img data-ed="logo" src="${logoSrc}" style="position:absolute;bottom:${Y_POS.A_logoBottom}px;left:50%;${stLogo}${mv('logo',false,'-50%')}">`;
         }
     }
     else if (t === 'B') {
-        html += `<div style="position:absolute;left:${Y_POS.B_leftMargin}px;top:${Y_POS.B_evTop}px;color:rgba(0,0,0,.85);${stEv}${evT}">${evH}</div>`;
-        html += `<img src="${LOGO_URI_BLK}" style="position:absolute;right:${Y_POS.rightMargin}px;top:${Y_POS.B_evTop - 1}px;${stLogo}">`;
+        html += `<div data-ed="ev" style="position:absolute;left:${Y_POS.B_leftMargin}px;top:${Y_POS.B_evTop}px;color:rgba(0,0,0,.85);${stEv}${mv('ev',false)}">${evH}</div>`;
+        html += `<img data-ed="logo" src="${LOGO_URI_BLK}" style="position:absolute;right:${Y_POS.rightMargin}px;top:${Y_POS.B_evTop - 1}px;${stLogo}${mv('logo',false)}">`;
 
         html += `<div style="position:absolute;left:${Y_POS.B_leftMargin}px;bottom:${Y_POS.groupBottom}px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;z-index:2;">`;
         html += nameBlock('#000');
-        html += `<div style="${stAf} margin-top:${Y_POS.affilGap + ayKr}px; margin-left:2px; color:rgba(0,0,0,.7);">${afH}</div>`;
+        html += `<div data-ed="affil" style="${stAf} ${afMax}margin-top:${Y_POS.affilGap}px; margin-left:2px; ${mv('affil')}color:rgba(0,0,0,.7);">${afH}</div>`;
         html += `</div>`;
     }
     else if (t === 'C' || t === 'D') {
         html += `<div style="position:absolute;bottom:0;left:0;width:100%;height:${Y_POS.whiteBoxH}px;background:#fff;z-index:1;"></div>`;
-        html += `<img src="${LOGO_URI}" style="position:absolute;right:${Y_POS.rightMargin}px;top:30px;${stLogo}z-index:2;">`;
-        html += `<div style="position:absolute;left:${Y_POS.leftMargin}px;bottom:${Y_POS.CD_evBottom}px;color:rgba(255,255,255,.92);${stEv}${evT}">${evH}</div>`;
+        html += `<img data-ed="logo" src="${LOGO_URI}" style="position:absolute;right:${Y_POS.rightMargin}px;top:30px;${stLogo}z-index:2;${mv('logo',false)}">`;
+        html += `<div data-ed="ev" style="position:absolute;left:${Y_POS.leftMargin}px;bottom:${Y_POS.CD_evBottom}px;color:rgba(255,255,255,.92);${stEv}${mv('ev',false)}">${evH}</div>`;
         // 이름/성: 흰색박스 상단 고정
         const cdWTop = H - Y_POS.whiteBoxH;
         html += `<div style="position:absolute;left:${Y_POS.leftMargin}px;top:${cdWTop + Y_POS.CD_namePadTop}px;display:flex;flex-direction:column;gap:${Y_POS.CD_nameGap}px;z-index:2;">`;
         html += nameBlock('#000');
         html += `</div>`;
-        // 소속: 흰색박스 하단 (양수 ayKr는 아래로 = bottom 감소)
-        html += `<div style="position:absolute;left:${Y_POS.leftMargin}px;bottom:${Y_POS.groupBottom - ayKr}px;${stAf} color:rgba(0,0,0,.65);z-index:2;">${afH}</div>`;
+        // 소속: 흰색박스 하단
+        html += `<div data-ed="affil" style="position:absolute;left:${Y_POS.leftMargin}px;bottom:${Y_POS.groupBottom}px;${stAf} ${afMax}color:rgba(0,0,0,.65);z-index:2;${mv('affil',false)}">${afH}</div>`;
     }
     else if (t === 'E') {
         html += `<div style="position:absolute;bottom:0;left:0;width:100%;height:${Y_POS.whiteBoxH}px;background:#fff;z-index:1;"></div>`;
 
         html += `<div style="position:absolute;left:${Y_POS.leftMargin}px;right:${Y_POS.rightMargin}px;bottom:${Y_POS.E_evBottom}px;display:flex;justify-content:space-between;align-items:flex-end;">`;
-        html += `<div style="color:rgba(255,255,255,.92);${stEv}${evT}">${evH}</div>`;
-        html += `<img src="${LOGO_URI}" style="${stLogo}">`;
+        html += `<div data-ed="ev" style="color:rgba(255,255,255,.92);${stEv}${mv('ev')}">${evH}</div>`;
+        html += `<img data-ed="logo" src="${LOGO_URI}" style="${stLogo}${mv('logo')}">`;
         html += `</div>`;
 
         const eWTop = H - Y_POS.whiteBoxH;
         html += `<div style="position:absolute;left:${Y_POS.leftMargin}px;top:${eWTop + Y_POS.CD_namePadTop}px;display:flex;flex-direction:column;gap:${Y_POS.CD_nameGap}px;z-index:2;">`;
         html += nameBlock('#000');
         html += `</div>`;
-        html += `<div style="position:absolute;left:${Y_POS.leftMargin}px;bottom:${Y_POS.groupBottom - ayKr}px;${stAf} color:rgba(0,0,0,.65);z-index:2;">${afH}</div>`;
+        html += `<div data-ed="affil" style="position:absolute;left:${Y_POS.leftMargin}px;bottom:${Y_POS.groupBottom}px;${stAf} ${afMax}color:rgba(0,0,0,.65);z-index:2;${mv('affil',false)}">${afH}</div>`;
     }
     else if (t === 'F') {
         const cs = F_COLOR_SETS[bgI];
@@ -2499,19 +2576,19 @@ function buildCardHTML(evText, firstText, lastText, affilText, W, H, t) {
         const cardPadH  = Y_POS.F_cardPadH;
         const cardTop_F = H - fH - cardPadH - cardH_F;
         html += `<div style="position:absolute;top:${cardTop_F}px;left:${Y_POS.F_cardPadX}px;right:${Y_POS.F_cardPadX}px;height:${cardH_F}px;">`;
-        html += `<div style="width:100%;height:100%;background:#fff;border-radius:5px;border:2px solid #f7f7f7;display:flex;flex-direction:column;justify-content:space-between;padding:${Y_POS.F_cardPadTop}px ${Y_POS.F_cardPadL}px ${Y_POS.F_cardPadBot}px;overflow:hidden;box-sizing:border-box;">`;
+        html += `<div style="width:100%;height:100%;background:#fff;border-radius:5px;border:2px solid #f7f7f7;display:flex;flex-direction:column;justify-content:space-between;padding:${Y_POS.F_cardPadTop}px ${Y_POS.F_cardPadL}px ${Y_POS.F_cardPadBot}px;${moved('name')||moved('affil')?'':'overflow:hidden;'}box-sizing:border-box;">`;
         html += `<div style="display:flex;flex-direction:column;gap:${Y_POS.F_nameGap}px;">`;
         html += nameBlock('#000');
         html += `</div>`;
-        html += `<div style="${stAf} text-align:right;color:rgba(0,0,0,0.65); margin-top:${ayKr}px;">${afH}</div>`;
+        html += `<div data-ed="affil" style="${stAf} ${afMax}text-align:right;color:rgba(0,0,0,0.65); ${mv('affil')}">${afH}</div>`;
         html += `</div></div>`;
 
         html += `<div style="position:absolute;bottom:0;left:0;right:0;height:${fH}px;display:flex;">`;
-        html += `<div style="flex:1;background:${cs.footL};display:flex;align-items:center;padding:0 24px;min-width:0;overflow:hidden;">`;
-        html += `<div style="color:rgba(255,255,255,.92);${stEv}${evT}">${evH}</div>`;
+        html += `<div style="flex:1;background:${cs.footL};display:flex;align-items:center;padding:0 24px;min-width:0;${moved('ev')?'':'overflow:hidden;'}">`;
+        html += `<div data-ed="ev" style="color:rgba(255,255,255,.92);${stEv}${mv('ev')}">${evH}</div>`;
         html += `</div>`;
         html += `<div style="width:${fRW}px;background:${cs.footR};display:flex;align-items:center;justify-content:center;">`;
-        html += `<img src="${LOGO_URI}" style="${stLogo}">`;
+        html += `<img data-ed="logo" src="${LOGO_URI}" style="${stLogo}${mv('logo')}">`;
         html += `</div>`;
         html += `</div>`;
     }
@@ -2758,6 +2835,211 @@ function addManualFont(){
 }
 let tt=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1200);}
+// ── 미리보기에서 바로 편집 (끌기·크기 조절은 Moveable, 글자 수정·되돌리기는 자체 구현) ──
+// 명찰 요소(data-ed) 위에 투명한 조작 상자를 겹친다. 명찰 HTML은 render()가 매번 새로 그리므로 조작 상자는 명찰 밖(#ed-boxes)에 둔다.
+const ED={name:{label:'이름',fs:'nameFs',min:16,max:100,step:1},affil:{label:'소속',fs:'affilFs',min:8,max:40,step:1},ev:{label:'행사명',fs:'evFs',min:8,max:30,step:.5},logo:{label:'로고',fs:'logoH',min:8,max:60,step:1}};
+const ED_PAD=4; // 명찰 가장자리와 남길 간격(px)
+let edDown=false,edSel=null,edMv=null,edDrag=null,edUndo=[],edRedo=[],edPop=null;
+const edBox=k=>document.querySelector(`#ed-boxes [data-k="${k}"]`);
+const edSizes=()=>nameStyle==='kr'?krCtrl:bsCtrl;
+const edGetFs=k=>k==='logo'?curPos().logoH:edSizes()[ED[k].fs];
+function edSetFs(k,v){const d=ED[k];v=Math.max(d.min,Math.min(d.max,Math.round(v/d.step)*d.step));if(k==='logo')curPos().logoH=v;else edSizes()[d.fs]=v;}
+const edSnap=()=>JSON.stringify({pos:posBy,bs:bsCtrl,kr:Object.fromEntries(Object.keys(KR_FS_DEFAULTS).map(k=>[k,krCtrl[k]]))});
+function edPush(e){
+  const last=edUndo[edUndo.length-1];
+  if(e.tag&&last&&last.tag===e.tag&&e.t-last.t<800){last.b=e.b;last.t=e.t;} // 슬라이더·화살표처럼 이어지는 조작은 한 번에 되돌린다
+  else{edUndo.push(e);if(edUndo.length>100)edUndo.shift();}
+  edRedo=[];edBar();
+}
+// 배치를 바꾸는 작업을 실행하고 되돌리기에 기록
+function edDo(fn,tag){const a=edSnap();fn();initKrControls();render();const b=edSnap();if(a!==b)edPush({a,b,tag,t:Date.now()});}
+function edApply(e,k){
+  if(e.row||e.evTxt){
+    if(e.row){if(!dir.includes(e.row))return false;Object.assign(e.row,e[k]);ci=dir.indexOf(e.row);}
+    else document.getElementById('ev-inp').value=e[k];
+    if(mode==='direct')renderDir();
+    syncRows();
+  }else{const s=JSON.parse(e[k]);posBy=s.pos;bsCtrl=s.bs;Object.assign(krCtrl,s.kr);initKrControls();render();}
+  return true;
+}
+function edHist(redo){
+  edClosePop(true);
+  const from=redo?edRedo:edUndo,to=redo?edUndo:edRedo;
+  while(from.length){const e=from.pop();if(edApply(e,redo?'b':'a')){to.push(e);break;}} // 명단을 새로 불러와 사라진 사람의 기록은 건너뛴다
+  edBar();
+}
+function edReset(){
+  edDo(()=>{delete posBy[tpl];for(const k in KR_FS_DEFAULTS)edSizes()[k]=(nameStyle==='kr'?KR_FS_DEFAULTS:BS_DEFAULTS)[k];});
+  toast('위치와 크기를 처음으로 되돌렸어요');
+}
+// 요소가 실제로 차지하는 영역 (명찰 왼쪽 위 기준). 글자는 상자가 아니라 글자 자체를 잰다
+function edRect(k){
+  const c=document.getElementById('badge-card').getBoundingClientRect();let o=null;
+  document.querySelectorAll(`#badge-card-inner [data-ed="${k}"]`).forEach(el=>{
+    let r=el.getBoundingClientRect();
+    if(el.tagName!=='IMG'){
+      const g=document.createRange();g.selectNodeContents(el);const t=g.getBoundingClientRect();
+      if(!t.width)return;
+      r={left:t.left,right:t.right,top:Math.max(t.top,r.top),bottom:Math.min(t.bottom,r.bottom)};
+    }
+    o=o?{left:Math.min(o.left,r.left),right:Math.max(o.right,r.right),top:Math.min(o.top,r.top),bottom:Math.max(o.bottom,r.bottom)}:{left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+  });
+  return o&&o.right-o.left>1?{x:o.left-c.left,y:o.top-c.top,w:o.right-o.left,h:o.bottom-o.top}:null;
+}
+const edOn=()=>pvSide==='front'&&!(bgMode==='custom'&&!customBgUrl);
+function edSync(){
+  const on=edOn();
+  for(const k in ED){
+    const b=edBox(k),r=on?edRect(k):null;
+    b.style.display=r?'':'none';
+    if(!r){if(edSel===k&&!edDrag)edSelect(null);continue;}
+    if(edDrag&&edDrag.k===k&&!edDrag.size)continue; // 끄는 동안 위치는 Moveable을 따른다
+    Object.assign(b.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+  }
+  if(edMv&&edSel)edMv.updateRect();
+  edBar();
+}
+function edBar(){
+  document.getElementById('ed-undo').disabled=!edUndo.length;document.getElementById('ed-redo').disabled=!edRedo.length;
+  document.getElementById('ed-bar').style.visibility=edOn()?'':'hidden';
+  const p=curPos(),sz=edSizes(),def=nameStyle==='kr'?KR_FS_DEFAULTS:BS_DEFAULTS;
+  document.getElementById('ed-reset').disabled=Object.keys(POS_DEFAULTS).every(k=>p[k]===POS_DEFAULTS[k])&&Object.keys(def).every(k=>sz[k]===def[k]);
+  document.getElementById('ed-edit').style.display=edSel&&edSel!=='logo'?'':'none';
+  document.getElementById('ed-st').textContent=edSel?`${ED[edSel].label} · 크기 ${edGetFs(edSel)} · 위치 ${Math.round(p[edSel+'X'])}, ${Math.round(p[edSel+'Y'])}`:'끌어서 옮기고, 더블클릭해서 글자를 고치세요';
+}
+function edMake(){
+  if(edMv||!window.Moveable)return;
+  edMv=new Moveable(document.getElementById('ed-stage'),{draggable:true,resizable:true,keepRatio:true,renderDirections:['nw','ne','sw','se'],origin:false,snappable:['draggable'],snapThreshold:4,
+    snapDirections:{left:true,right:true,top:true,bottom:true,center:true,middle:true},elementSnapDirections:{left:true,right:true,top:true,bottom:true,center:true,middle:true}});
+  edMv.on('dragStart',e=>{const k=edSel,p=curPos();edDrag={k,a:edSnap(),x:p[k+'X'],y:p[k+'Y'],l:parseFloat(e.target.style.left),t:parseFloat(e.target.style.top)};edClosePop(true);})
+  .on('drag',e=>{
+    const d=edDrag,p=curPos();if(!d)return;
+    e.target.style.left=e.left+'px';e.target.style.top=e.top+'px';
+    p[d.k+'X']=Math.round((d.x+e.left-d.l)*100)/100;p[d.k+'Y']=Math.round((d.y+e.top-d.t)*100)/100;
+    initKrControls();render();
+  })
+  .on('dragEnd',edEnd)
+  .on('resizeStart',e=>{const k=edSel,r=edRect(k);if(!r)return false;edDrag={k,a:edSnap(),size:true,w:r.w,h:r.h,cx:e.clientX,cy:e.clientY,set:edGetFs(k),fs:edShownFs(k)};edClosePop(true);})
+  .on('resize',e=>{
+    const d=edDrag;if(!d)return;
+    // 마우스가 대각선 방향으로 움직인 만큼 키운다. 가운데 정렬 요소는 양쪽으로 커지므로 두 배로 계산해야 손잡이가 마우스를 따라온다
+    const mid=tpl==='A'||tpl==='G'||tpl==='custom',[ux,uy]=e.direction;
+    const r=1+(mid?2:1)*((e.clientX-d.cx)*ux*d.w+(e.clientY-d.cy)*uy*d.h)/(d.w*d.w+d.h*d.h),v=d.fs*r;
+    // 긴 이름이라 자동으로 줄어든 상태에서 키울 때, 이름이 짧은 다른 명찰의 글자가 오히려 작아지지 않게 한다
+    edSetFs(d.k,r>=1?Math.max(d.set,v):v);initKrControls();render();
+  })
+  .on('resizeEnd',edEnd);
+}
+// 화면에 실제로 그려진 크기 (이름·행사명은 폭에 맞춰 자동으로 줄어들 수 있다)
+function edShownFs(k){const el=document.querySelector(`#badge-card-inner [data-ed="${k}"]`);return k==='logo'||!el?edGetFs(k):parseFloat(el.style.fontSize);}
+function edEnd(){
+  const d=edDrag;edDrag=null;if(!d)return;
+  if(d.size)edClamp(d.k);
+  const b=edSnap();if(d.a!==b)edPush({a:d.a,b,t:Date.now()});
+  render();
+}
+function edSelect(k){
+  if(edSel!==k)edClosePop(true);
+  edSel=k;
+  for(const j in ED)edBox(j).classList.toggle('sel',j===k);
+  edMake();
+  if(edMv){
+    if(k)Object.assign(edMv,{bounds:{left:ED_PAD,top:ED_PAD,right:cW-ED_PAD,bottom:cH-ED_PAD},verticalGuidelines:[24,cW/2,cW-24],horizontalGuidelines:[24,cH/2,cH-24],elementGuidelines:Object.keys(ED).filter(j=>j!==k&&edBox(j).style.display!=='none').map(edBox)});
+    edMv.target=k?edBox(k):null;
+  }
+  edBar();
+}
+// 사이즈를 줄이거나 템플릿을 바꿨을 때, 옮겨 둔 요소가 명찰 밖으로 나가 있으면 안으로 들인다
+function edClamp(key){
+  const p=curPos();let ch=false;
+  for(const k in ED){
+    if(k!==key&&!p[k+'X']&&!p[k+'Y'])continue;
+    const r=edRect(k);if(!r)continue;
+    const fit=(v,s,max)=>v<ED_PAD?ED_PAD-v:v+s>max-ED_PAD?Math.max(ED_PAD-v,max-ED_PAD-v-s):0;
+    const dx=fit(r.x,r.w,cW),dy=fit(r.y,r.h,cH);
+    if(dx||dy){p[k+'X']+=dx;p[k+'Y']+=dy;ch=true;}
+  }
+  if(ch){initKrControls();render();}
+}
+// 글자 수정 창
+function edOpen(k){
+  if(!k||k==='logo')return;
+  edSelect(k);edClosePop(true);
+  const row=dir[ci],own=k==='ev'&&row&&row.event,evEl=document.getElementById('ev-inp'),ph=getPlaceholders();
+  const fl=k==='name'?(nameStyle==='kr'?[['last','성'],['first','이름']]:[['first','이름'],['last','성']]):k==='affil'?[['affil','소속']]:[['event','행사명']];
+  if(!row&&k!=='ev')return;
+  const before=k==='ev'&&!own?evEl.value:Object.fromEntries(fl.map(([f])=>[f,row[f]||'']));
+  const el=document.getElementById('ed-pop');
+  el.innerHTML=`<div class="ed-pop-f">`+fl.map(([f,l])=>{const v=escH(k==='ev'&&!own?evEl.value:row[f]||''),a=`data-f="${f}" aria-label="${l}" placeholder="${escH(ph[f]||'')}"`;return `<label><span>${l}</span>${k==='ev'?`<textarea rows="2" ${a}>${v}</textarea>`:`<input ${a} value="${v}">`}</label>`;}).join('')
+    +`</div><div class="ed-pop-b"><small>${k==='ev'&&!own?'모든 명찰에 적용돼요':'이 명찰에만 적용돼요'}</small><button type="button" onclick="edClosePop(false)">취소</button><button type="button" class="ok" onclick="edClosePop(true)">완료</button></div>`;
+  edPop={k,row:k==='ev'&&!own?null:row,before};
+  el.style.display='block';
+  const r=edRect(k)||{x:0,y:0,w:0,h:0},below=r.y+r.h+14;
+  el.style.left=Math.round(r.x+r.w/2-el.offsetWidth/2)+'px';
+  el.style.top=Math.round(below+el.offsetHeight>cH+70?Math.max(-30,r.y-el.offsetHeight-14):below)+'px';
+  el.querySelectorAll('[data-f]').forEach(i=>{
+    i.addEventListener('input',()=>edType(i.dataset.f,i.value));
+    i.addEventListener('keydown',e=>{
+      e.stopPropagation();
+      if(e.isComposing)return; // 한글·한자 입력 중의 Enter는 글자 확정
+      if(e.key==='Enter'&&(k!=='ev'||e.ctrlKey)){e.preventDefault();edClosePop(true);edBox(k).focus();}
+      else if(e.key==='Escape'){edClosePop(false);edBox(k).focus();}
+    });
+  });
+  const f=el.querySelector('[data-f]');f.focus();f.select();
+}
+function edType(f,v){
+  if(!edPop)return;
+  if(edPop.row){
+    edPop.row[f]=v;
+    const j=['first','last','affil'].indexOf(f),tr=document.querySelectorAll('#dt-body tr')[dir.indexOf(edPop.row)];
+    if(j>=0&&tr)tr.querySelectorAll('.ci')[j].value=v;
+  }else document.getElementById('ev-inp').value=v;
+  syncRows();
+}
+function edClosePop(keep){
+  const p=edPop;if(!p)return;edPop=null;
+  const el=document.getElementById('ed-pop');el.style.display='none';el.innerHTML='';
+  const now=()=>p.row?Object.fromEntries(Object.keys(p.before).map(f=>[f,p.row[f]||''])):document.getElementById('ev-inp').value;
+  const e=p.row?{row:p.row,a:p.before,b:now()}:{evTxt:true,a:p.before,b:now()};
+  if(JSON.stringify(e.a)===JSON.stringify(e.b))return;
+  if(keep)edPush({...e,t:Date.now()});
+  else{const c=ci;edApply(e,'a');ci=c;render();}
+}
+(function initEditor(){
+  const boxes=document.getElementById('ed-boxes');
+  for(const k in ED){
+    const b=document.createElement('div');b.dataset.k=k;b.className='ed-box';b.tabIndex=0;
+    b.setAttribute('role','button');b.setAttribute('aria-label',`${ED[k].label} 옮기기${k==='logo'?'':', Enter로 글자 수정'}`);
+    b.addEventListener('pointerdown',e=>{
+      edDown=true;b.fresh=!e.button&&edSel!==k;
+      if(b.fresh)edSelect(k);
+    });
+    // 처음 누른 요소도 바로 끌 수 있게 이어준다
+    const start=e=>{if(!b.fresh||!edMv)return;b.fresh=false;edMv.waitToChangeTarget().then(()=>{if(edDown&&edSel===k)edMv.dragStart(e);});};/* 그새 손을 뗐으면 끌기가 아니라 클릭 */
+    b.addEventListener('mousedown',start);b.addEventListener('touchstart',start,{passive:true});
+    b.addEventListener('dblclick',()=>edOpen(k));
+    b.addEventListener('focus',()=>{if(edSel!==k)edSelect(k);});
+    b.addEventListener('keydown',e=>{
+      const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(m){e.preventDefault();const n=e.shiftKey?10:1;edDo(()=>{const p=curPos();p[k+'X']+=m[0]*n;p[k+'Y']+=m[1]*n;render();edClamp();},'key'+k);}
+      else if(e.key==='Enter'){e.preventDefault();edOpen(k);}
+      else if(e.key==='Escape'){b.blur();edSelect(null);}
+    });
+    boxes.appendChild(b);
+  }
+  ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,()=>{edDown=false;},true));
+  // 명찰 밖을 누르면 선택 해제 (글자는 저장)
+  document.addEventListener('pointerdown',e=>{if(edSel&&!e.target.closest('.ed-box,#ed-pop,#ed-bar,.moveable-control-box'))edSelect(null);},true);
+  document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('.mo.show'))return;
+    const a=document.activeElement,typing=a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&a.type!=='range'&&a.type!=='checkbox'));
+    if(typing)return; // 입력 칸에서는 브라우저의 되돌리기를 그대로 쓴다
+    const z=e.code==='KeyZ',y=e.code==='KeyY';
+    if(z||y){e.preventDefault();edHist(y||e.shiftKey);}
+  });
+})();
+
 init();
 
 // ── 사용 가이드 (오른쪽 상단 버튼) ──
@@ -2812,7 +3094,8 @@ const GUIDE=[
  ill:`<div class="gi-row"><div class="gi-sheet"><div class="gi-page"><div class="gi-mini"></div></div><div class="gi-page"><div class="gi-mini"></div></div><div class="gi-page"><div class="gi-mini"></div></div></div>
   <div class="gi-sheet"><div class="gi-page" style="width:96px;height:68px"><div class="gi-mini"></div><div class="gi-mini"></div></div></div></div>
   <div class="gi-row"><div class="gi-cap">하나씩 출력 — 명찰 크기 페이지</div><div class="gi-cap">A4에 두 개씩 출력</div></div>`,
- items:[['A','미리보기 아래 <b>‹ ›</b> 버튼으로 한 명씩 넘겨볼 수 있어요. 왼쪽 표에서 줄을 클릭해도 그 사람으로 이동해요.'],
+ items:[['✎','미리보기에서 <b>글자나 로고를 끌면</b> 옮겨지고, <b>모서리 점</b>을 끌면 크기가 바뀌어요. <b>더블클릭</b>하면 글자를 고칠 수 있어요. 위치와 크기는 모든 명찰에, 이름·소속 수정은 그 명찰에만 적용돼요. 실수했다면 <b>Ctrl+Z</b>로 되돌리세요.'],
+  ['A','미리보기 아래 <b>‹ ›</b> 버튼으로 한 명씩 넘겨볼 수 있어요. 왼쪽 표에서 줄을 클릭해도 그 사람으로 이동해요.'],
   ['B','<b>PDF 생성하기</b> → <b>현재 명찰</b>(지금 보이는 한 장) 또는 <b>전체 명찰</b>을 고르세요.'],
   ['C','전체 명찰은 <b>하나씩 출력</b>(명찰 크기 페이지)과 <b>A4에 두 개씩 출력</b> 중에서 고를 수 있어요.'],
   ['D','<b>해상도(DPI)</b>는 인쇄용 <b>300</b>을 추천해요. 확인용은 150, 아주 선명하게 뽑으려면 600(용량 큼)을 고르세요.'],
