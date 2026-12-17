@@ -27,6 +27,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script defer src="vendor/xlsx-0.20.3.full.min.js"></script>
+<script src="vendor/qrcode-generator-2.0.4.js"></script>
 <!-- 방문 집계: Vercel Web Analytics (Vercel 프로젝트 > Analytics 탭에서 확인) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -34,6 +35,41 @@
 <!-- 릴리즈 노트 원본: 배포할 때마다 맨 앞에 새 버전을 추가 (date·time = 배포 시각, 한국 시간). CHANGELOG.md·GitHub 릴리즈도 여기서 생성 -->
 <script type="application/json" id="release-data">
 [
+ {
+  "version": "1.8.0",
+  "date": "2026-12-17",
+  "time": "12:03",
+  "title": "명찰 뒷면과 QR 코드",
+  "notify": true,
+  "headline": "명찰 뒷면과 QR을 만들 수 있어요",
+  "sub": "행사 순서와 QR을 뒷면에 넣어 양면으로 인쇄하세요",
+  "changes": [
+   {
+    "type": "new",
+    "text": "명찰 뒷면에 행사 순서를 넣을 수 있어요. ‘10:00 등록’처럼 적거나 엑셀에서 붙여넣으면 시간표로 정리돼요."
+   },
+   {
+    "type": "new",
+    "text": "디자인한 뒷면 이미지(PNG·JPG·PDF)를 올릴 수 있어요."
+   },
+   {
+    "type": "new",
+    "text": "행사 안내 QR: 행사 페이지 링크를 모든 명찰 뒷면에 넣어요."
+   },
+   {
+    "type": "new",
+    "text": "체크인 QR: 명단의 QR 열(참가번호·링크)로 사람마다 다른 QR을 만들어요. 값이 없거나 겹치면 만들기 전에 알려줘요."
+   },
+   {
+    "type": "improve",
+    "text": "A4에 두 개씩 양면 인쇄할 때 앞뒤가 맞도록 뒷면의 좌우 순서를 자동으로 맞춰요."
+   },
+   {
+    "type": "fix",
+    "text": "직접 올린 앞면 배경이 명찰과 비율이 다르면 PDF에서 찌그러지던 문제를 고쳤어요. 이제 미리보기와 똑같이 나와요."
+   }
+  ]
+ },
  {
   "version": "1.7.5",
   "date": "2026-12-17",
@@ -489,6 +525,21 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 .cn-val{text-align:center;color:var(--t3);font-size:10px;font-weight:700;padding:8px 4px;}
 .ci{width:100%;border:none;outline:none;padding:8px;font-size:11px;font-family:'Pretendard',sans-serif;color:var(--t1);background:transparent;}
 .ci:focus{background:#EFF6FF;}
+.dt .cq{display:none;}.dt.qr .cq{display:table-cell;}
+.mode-tabs.three{grid-template-columns:repeat(3,1fr);}
+.bk-inp{width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:var(--r8);font-size:12px;line-height:1.5;font-family:'Pretendard',sans-serif;color:var(--t1);background:var(--sf);outline:none;resize:vertical;}
+.bk-inp:focus{border-color:var(--pr);}.bk-inp::placeholder{color:var(--t4);}
+.bk-lbl{display:block;font-size:11px;font-weight:600;color:var(--t3);margin:10px 0 5px;}
+.bk-cols{display:flex;gap:8px;}.bk-col{width:24px;height:24px;border-radius:50%;border:none;cursor:pointer;}
+.bk-col.active{box-shadow:0 0 0 2px var(--sf),0 0 0 4px var(--pr);}
+.qr-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:600;color:var(--t1);cursor:pointer;margin-top:10px;}
+.qr-row input{width:16px;height:16px;margin-top:1px;accent-color:var(--pr);flex:none;}
+.qr-row small{display:block;font-size:11px;font-weight:500;color:var(--t3);margin-top:2px;line-height:1.45;}
+.qr-opt{margin:8px 0 0 24px;}.qr-opt>*+*{margin-top:6px;}
+.pv-sides{display:flex;gap:4px;padding:3px;background:var(--bd);border-radius:999px;}
+.pv-sides button{padding:5px 16px;border:none;border-radius:999px;background:transparent;font:600 12px 'Pretendard',sans-serif;color:var(--t2);cursor:pointer;}
+.pv-sides button.active{background:var(--sf);color:var(--pr);}
+#badge-back{position:absolute;inset:0;z-index:20;background:#fff;display:none;}
 .cdel{background:none;border:none;color:var(--t4);font-size:13px;cursor:pointer;padding:4px 5px;border-radius:4px;transition:all .12s;}
 .cdel:hover{color:var(--er);background:#FEF2F2;}
 .row-btns{display:flex;gap:6px;margin-top:8px;}
@@ -918,7 +969,7 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
   <button class="up-all" onclick="closeUpdateModal();openReleases();">전체 릴리즈 노트 보기</button>
   <div class="up-btns"><button class="mo-ghost" onclick="closeUpdateModal();openGuide(0);">사용 가이드 보기</button><button class="mo-close" onclick="closeUpdateModal()">확인</button></div>
 </div></div>
-<div class="mo" id="pdf-modal"><div class="mo-box"><div class="mo-title">PDF 생성</div><div class="mo-desc">생성할 명찰을 선택하세요</div><div class="mo-opts"><div class="mo-opt sel" id="opt-cur" onclick="selOpt('cur')"><div class="mo-ic"><svg width="26" height="26" viewBox="0 0 92 92" fill="none"><path d="M63 14C66.3 14 69 16.7 69 20V72C69 75.3 66.3 78 63 78H28C24.7 78 22 75.3 22 72V20C22 16.7 24.7 14 28 14H63ZM40 19C38.9 19 38 19.9 38 21C38 22.1 38.9 23 40 23H51C52.1 23 53 22.1 53 21C53 19.9 52.1 19 51 19H40Z" fill="white"/></svg></div><div><div class="mo-lbl">현재 명찰</div><div class="mo-sub" id="opt-cur-sub">선택된 1명</div></div></div><div class="mo-opt" id="opt-all" onclick="selOpt('all')"><div class="mo-ic"><svg width="26" height="26" viewBox="0 0 92 92" fill="none"><path d="M70 26C73.3 26 76 28.7 76 32V74C76 77.3 73.3 80 70 80H40C36.7 80 34 77.3 34 74V32C34 28.7 36.7 26 40 26H70Z" fill="white" opacity=".45"/><path d="M52 14C55.3 14 58 16.7 58 20V62C58 65.3 55.3 68 52 68H22C18.7 68 16 65.3 16 62V20C16 16.7 18.7 14 22 14H52ZM32 19C30.9 19 30 19.9 30 21C30 22.1 30.9 23 32 23H42C43.1 23 44 22.1 44 21C44 19.9 43.1 19 42 19H32Z" fill="white"/></svg></div><div><div class="mo-lbl">전체 명찰</div><div class="mo-sub" id="opt-all-sub">전체 명 일괄 생성</div></div></div></div><div class="mo-sub-wrap" id="all-sub-opts"><div class="mo-sub-inner"><div class="mo-sub-pad"><div class="mo-sub-lbl">출력 레이아웃</div><div class="mo-sub-grid"><button class="mo-sub-opt sel" id="layout-single" onclick="selLayout('single')"><div class="mo-sub-opt-img"><svg viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="45" y="14" width="30" height="52" fill="#E5E8EB"/><rect x="52" y="22" width="16" height="2.5" rx="1" fill="#C5CDD4"/><rect x="50" y="32" width="20" height="2.5" rx="1" fill="#C5CDD4"/><rect x="48" y="38" width="24" height="2.5" rx="1" fill="#C5CDD4"/><rect x="55" y="58" width="10" height="2" rx="1" fill="#C5CDD4"/><g stroke="#3182F6" stroke-width="1.4" stroke-linecap="round"><line x1="40" y1="14" x2="48" y2="14"/><line x1="45" y1="9" x2="45" y2="17"/><line x1="72" y1="14" x2="80" y2="14"/><line x1="75" y1="9" x2="75" y2="17"/><line x1="40" y1="66" x2="48" y2="66"/><line x1="45" y1="63" x2="45" y2="71"/><line x1="72" y1="66" x2="80" y2="66"/><line x1="75" y1="63" x2="75" y2="71"/></g></svg></div>하나씩 출력</button><button class="mo-sub-opt" id="layout-duo" onclick="selLayout('duo')"><div class="mo-sub-opt-img"><svg viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="100" height="60" rx="1" stroke="#3182F6" stroke-width="1.5" fill="none"/><rect x="22" y="20" width="36" height="40" fill="#E5E8EB"/><rect x="30" y="28" width="20" height="2.5" rx="1" fill="#C5CDD4"/><rect x="26" y="38" width="28" height="2.5" rx="1" fill="#C5CDD4"/><rect x="28" y="44" width="24" height="2.5" rx="1" fill="#C5CDD4"/><rect x="34" y="54" width="12" height="2" rx="1" fill="#C5CDD4"/><rect x="62" y="20" width="36" height="40" fill="#E5E8EB"/><rect x="70" y="28" width="20" height="2.5" rx="1" fill="#C5CDD4"/><rect x="66" y="38" width="28" height="2.5" rx="1" fill="#C5CDD4"/><rect x="68" y="44" width="24" height="2.5" rx="1" fill="#C5CDD4"/><rect x="74" y="54" width="12" height="2" rx="1" fill="#C5CDD4"/></svg></div>A4에 두 개씩 출력</button></div></div></div></div><div class="mo-dpi"><div class="mo-sub-lbl">해상도 (DPI)</div><div class="dpi-grid"><button class="dpi-opt" data-dpi="150" onclick="selDpi(150)"><b>150</b><span>빠름 · 화면 확인용</span></button><button class="dpi-opt" data-dpi="300" onclick="selDpi(300)"><span class="rec">추천</span><b>300</b><span>인쇄용</span></button><button class="dpi-opt" data-dpi="600" onclick="selDpi(600)"><b>600</b><span>고품질 · 용량 큼</span></button></div><div class="dpi-hint" id="dpi-hint"></div></div><div class="mo-btns"><button class="mo-cancel" onclick="closeModal()">취소</button><button class="mo-confirm" onclick="confirmExport()">생성하기</button></div></div></div>
+<div class="mo" id="pdf-modal"><div class="mo-box"><div class="mo-title">PDF 생성</div><div class="mo-desc">생성할 명찰을 선택하세요</div><div class="mo-opts"><div class="mo-opt sel" id="opt-cur" onclick="selOpt('cur')"><div class="mo-ic"><svg width="26" height="26" viewBox="0 0 92 92" fill="none"><path d="M63 14C66.3 14 69 16.7 69 20V72C69 75.3 66.3 78 63 78H28C24.7 78 22 75.3 22 72V20C22 16.7 24.7 14 28 14H63ZM40 19C38.9 19 38 19.9 38 21C38 22.1 38.9 23 40 23H51C52.1 23 53 22.1 53 21C53 19.9 52.1 19 51 19H40Z" fill="white"/></svg></div><div><div class="mo-lbl">현재 명찰</div><div class="mo-sub" id="opt-cur-sub">선택된 1명</div></div></div><div class="mo-opt" id="opt-all" onclick="selOpt('all')"><div class="mo-ic"><svg width="26" height="26" viewBox="0 0 92 92" fill="none"><path d="M70 26C73.3 26 76 28.7 76 32V74C76 77.3 73.3 80 70 80H40C36.7 80 34 77.3 34 74V32C34 28.7 36.7 26 40 26H70Z" fill="white" opacity=".45"/><path d="M52 14C55.3 14 58 16.7 58 20V62C58 65.3 55.3 68 52 68H22C18.7 68 16 65.3 16 62V20C16 16.7 18.7 14 22 14H52ZM32 19C30.9 19 30 19.9 30 21C30 22.1 30.9 23 32 23H42C43.1 23 44 22.1 44 21C44 19.9 43.1 19 42 19H32Z" fill="white"/></svg></div><div><div class="mo-lbl">전체 명찰</div><div class="mo-sub" id="opt-all-sub">전체 명 일괄 생성</div></div></div></div><div class="mo-sub-wrap" id="all-sub-opts"><div class="mo-sub-inner"><div class="mo-sub-pad"><div class="mo-sub-lbl">출력 레이아웃</div><div class="mo-sub-grid"><button class="mo-sub-opt sel" id="layout-single" onclick="selLayout('single')"><div class="mo-sub-opt-img"><svg viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="45" y="14" width="30" height="52" fill="#E5E8EB"/><rect x="52" y="22" width="16" height="2.5" rx="1" fill="#C5CDD4"/><rect x="50" y="32" width="20" height="2.5" rx="1" fill="#C5CDD4"/><rect x="48" y="38" width="24" height="2.5" rx="1" fill="#C5CDD4"/><rect x="55" y="58" width="10" height="2" rx="1" fill="#C5CDD4"/><g stroke="#3182F6" stroke-width="1.4" stroke-linecap="round"><line x1="40" y1="14" x2="48" y2="14"/><line x1="45" y1="9" x2="45" y2="17"/><line x1="72" y1="14" x2="80" y2="14"/><line x1="75" y1="9" x2="75" y2="17"/><line x1="40" y1="66" x2="48" y2="66"/><line x1="45" y1="63" x2="45" y2="71"/><line x1="72" y1="66" x2="80" y2="66"/><line x1="75" y1="63" x2="75" y2="71"/></g></svg></div>하나씩 출력</button><button class="mo-sub-opt" id="layout-duo" onclick="selLayout('duo')"><div class="mo-sub-opt-img"><svg viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="100" height="60" rx="1" stroke="#3182F6" stroke-width="1.5" fill="none"/><rect x="22" y="20" width="36" height="40" fill="#E5E8EB"/><rect x="30" y="28" width="20" height="2.5" rx="1" fill="#C5CDD4"/><rect x="26" y="38" width="28" height="2.5" rx="1" fill="#C5CDD4"/><rect x="28" y="44" width="24" height="2.5" rx="1" fill="#C5CDD4"/><rect x="34" y="54" width="12" height="2" rx="1" fill="#C5CDD4"/><rect x="62" y="20" width="36" height="40" fill="#E5E8EB"/><rect x="70" y="28" width="20" height="2.5" rx="1" fill="#C5CDD4"/><rect x="66" y="38" width="28" height="2.5" rx="1" fill="#C5CDD4"/><rect x="68" y="44" width="24" height="2.5" rx="1" fill="#C5CDD4"/><rect x="74" y="54" width="12" height="2" rx="1" fill="#C5CDD4"/></svg></div>A4에 두 개씩 출력</button></div></div></div></div><div class="mo-dpi"><div class="mo-sub-lbl">해상도 (DPI)</div><div class="dpi-grid"><button class="dpi-opt" data-dpi="150" onclick="selDpi(150)"><b>150</b><span>빠름 · 화면 확인용</span></button><button class="dpi-opt" data-dpi="300" onclick="selDpi(300)"><span class="rec">추천</span><b>300</b><span>인쇄용</span></button><button class="dpi-opt" data-dpi="600" onclick="selDpi(600)"><b>600</b><span>고품질 · 용량 큼</span></button></div><div class="dpi-hint" id="dpi-hint"></div></div><div class="sh-st" id="pdf-back-info" style="margin-bottom:12px"></div><div class="mo-btns"><button class="mo-cancel" onclick="closeModal()">취소</button><button class="mo-confirm" onclick="confirmExport()">생성하기</button></div></div></div>
 <div class="mo" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="gd-h"><div class="gd-box"><button class="gd-x" onclick="closeGuide()" aria-label="닫기">✕</button><nav class="gd-nav"><div class="gd-nav-title">사용 가이드</div><div class="gd-nav-sub">처음이라면 순서대로 따라 해 보세요</div><div id="gd-nav-items"></div></nav><div class="gd-main"><div class="gd-body" id="gd-body"></div><div class="gd-foot"><div class="gd-dots" id="gd-dots"></div><button class="gd-prev" id="gd-prev" onclick="guideGo(gdIdx-1)">이전</button><button class="gd-next" id="gd-next" onclick="guideNext()">다음</button></div></div></div></div>
 <div class="mo" id="res-modal" role="dialog" aria-modal="true"><div class="mo-box res-box"><div class="res-ic">✓</div><div class="res-title">PDF를 만들었어요</div><div class="res-sub" id="res-sub"></div><table class="res-tbl" id="res-tbl"></table><div id="res-check"></div><div class="mo-btns"><button class="mo-cancel" onclick="redownloadPDF()">다시 다운로드</button><button class="mo-confirm" onclick="closeResult()">확인</button></div></div></div>
 <div class="mo" id="rel-modal" role="dialog" aria-modal="true" aria-labelledby="rel-h"><div class="rel-box"><button class="gd-x" onclick="closeReleases()" aria-label="닫기">✕</button><div class="rel-hd"><h2 id="rel-h">릴리즈 노트</h2><p>명찰 생성기가 업데이트된 내용이에요</p></div><div class="rel-body" id="rel-body"></div></div></div>
@@ -931,7 +982,7 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 <path d="M8.42329 14.25H6.125V11.9517L12.319 5.75771C12.4205 5.65617 12.5583 5.59912 12.7019 5.59912C12.8455 5.59912 12.9833 5.65617 13.0849 5.75771L14.6173 7.29009C14.7188 7.39167 14.7758 7.52942 14.7758 7.67305C14.7758 7.81668 14.7188 7.95443 14.6173 8.05601L8.42329 14.25ZM6.125 15.3333H15.875V16.4166H6.125V15.3333Z" fill="currentColor"/>
 </svg></div><div class="mode-label">직접 입력</div></div><div class="mode-card" id="mode-sheet" onclick="switchMode('sheet')"><div class="mode-icon"><svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M9.9167 7.75V8.83333H7.2083V14.7917H13.1667V12.0833H14.25V15.3333C14.25 15.477 14.1929 15.6148 14.0914 15.7164C13.9898 15.8179 13.852 15.875 13.7083 15.875H6.6667C6.523 15.875 6.3852 15.8179 6.2837 15.7164C6.1821 15.6148 6.125 15.477 6.125 15.3333V8.29167C6.125 8.14801 6.1821 8.01023 6.2837 7.90865C6.3852 7.80707 6.523 7.75 6.6667 7.75H9.9167ZM15.875 6.125V10.4583H14.7917V7.97371L10.5705 12.1955L9.8045 11.4295L14.0252 7.20833H11.5417V6.125H15.875Z" fill="currentColor"/>
-</svg></div><div class="mode-label">구글 시트</div></div><div class="mode-card" id="mode-file" onclick="switchMode('file')"><div class="mode-icon"><svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg></div><div class="mode-label">파일 업로드</div></div></div><div id="panel-direct"><div class="dt-wrap"><table class="dt"><thead><tr><th class="cn">#</th><th>이름</th><th>성</th><th>소속</th><th class="cx"></th></tr></thead><tbody id="dt-body"></tbody></table></div><div class="row-btns"><button class="add-row" onclick="addRow()">+ 행 추가</button><button class="reset-row" onclick="resetRows()">초기화</button></div></div><div id="panel-sheet" style="display:none"><div class="sh-row"><input class="sh-inp" id="sheet-url" type="text" placeholder="구글 시트 공유 링크 붙여넣기" onkeydown="if(event.key==='Enter')loadSheet()"><button class="imp-btn" onclick="loadSheet()">불러오기</button></div><div class="imp-hint">시트 공유 설정을 <b>‘링크가 있는 모든 사용자 · 뷰어’</b>로 바꿔주세요. 원하는 탭을 연 상태에서 링크를 복사하면 그 탭을 불러옵니다.</div><div id="sheet-status" class="sh-st"></div></div><div id="panel-file" style="display:none"><label class="drop-zone" id="drop-zone"><input type="file" id="imp-file" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none" onchange="handleImpFile(this.files[0]);this.value=''"><svg width="26" height="26" viewBox="0 0 22 22" fill="none"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg><div class="dz-t">엑셀·CSV 파일을 끌어다 놓거나 클릭</div><div class="dz-s">.xlsx · .xls · .csv</div><div class="dz-s">아웃룩 메일의 첨부파일도 바로 끌어다 놓을 수 있어요</div></label><button class="imp-tpl" onclick="downloadTemplate()">양식 파일 받기 (성 · 이름 · 소속)</button><div id="file-status" class="sh-st"></div><div class="paste-or">또는 엑셀에서 복사해서 붙여넣기</div><div class="paste-lbl">회사 보안 때문에 파일이 안 올라가면 <kbd>Ctrl</kbd>+<kbd>C</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd></div><textarea class="paste-box" id="paste-box" rows="3" placeholder="엑셀에서 제목 행(성·이름·소속)을 포함해 표를 드래그해 복사한 뒤, 여기를 클릭하고 붙여넣으세요"></textarea></div><div id="imp-box" class="imp-box" style="display:none"></div></div>
+</svg></div><div class="mode-label">구글 시트</div></div><div class="mode-card" id="mode-file" onclick="switchMode('file')"><div class="mode-icon"><svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg></div><div class="mode-label">파일 업로드</div></div></div><div id="panel-direct"><div class="dt-wrap"><table class="dt"><thead><tr><th class="cn">#</th><th>이름</th><th>성</th><th>소속</th><th class="cq">QR</th><th class="cx"></th></tr></thead><tbody id="dt-body"></tbody></table></div><div class="row-btns"><button class="add-row" onclick="addRow()">+ 행 추가</button><button class="reset-row" onclick="resetRows()">초기화</button></div></div><div id="panel-sheet" style="display:none"><div class="sh-row"><input class="sh-inp" id="sheet-url" type="text" placeholder="구글 시트 공유 링크 붙여넣기" onkeydown="if(event.key==='Enter')loadSheet()"><button class="imp-btn" onclick="loadSheet()">불러오기</button></div><div class="imp-hint">시트 공유 설정을 <b>‘링크가 있는 모든 사용자 · 뷰어’</b>로 바꿔주세요. 원하는 탭을 연 상태에서 링크를 복사하면 그 탭을 불러옵니다.</div><div id="sheet-status" class="sh-st"></div></div><div id="panel-file" style="display:none"><label class="drop-zone" id="drop-zone"><input type="file" id="imp-file" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none" onchange="handleImpFile(this.files[0]);this.value=''"><svg width="26" height="26" viewBox="0 0 22 22" fill="none"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg><div class="dz-t">엑셀·CSV 파일을 끌어다 놓거나 클릭</div><div class="dz-s">.xlsx · .xls · .csv</div><div class="dz-s">아웃룩 메일의 첨부파일도 바로 끌어다 놓을 수 있어요</div></label><button class="imp-tpl" onclick="downloadTemplate()">양식 파일 받기 (성 · 이름 · 소속)</button><div id="file-status" class="sh-st"></div><div class="paste-or">또는 엑셀에서 복사해서 붙여넣기</div><div class="paste-lbl">회사 보안 때문에 파일이 안 올라가면 <kbd>Ctrl</kbd>+<kbd>C</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd></div><textarea class="paste-box" id="paste-box" rows="3" placeholder="엑셀에서 제목 행(성·이름·소속)을 포함해 표를 드래그해 복사한 뒤, 여기를 클릭하고 붙여넣으세요"></textarea></div><div id="imp-box" class="imp-box" style="display:none"></div></div>
   <div class="sec"><div class="sec-lbl">표기 방식</div>
     <div class="mode-tabs"><button class="mode-tab active" id="ns-foreign" onclick="switchNameStyle('foreign')">기본</button><button class="mode-tab" id="ns-kr" onclick="switchNameStyle('kr')">상세</button></div>
     <div id="ns-panel-foreign" class="panel-collapse open"><div class="panel-inner"><div class="ft-hint" style="margin-bottom:8px">이름·성을 두 줄로 크게, 글자 크기는 명찰 폭에 맞춰 자동이에요.</div><button class="name-order-btn" id="name-order-btn" onclick="toggleNameOrder()">이름 배치 변경</button></div></div>
@@ -969,6 +1020,26 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
   </div>
   <div class="sec"><div class="sec-lbl">행사명</div><div class="ev-row"><textarea class="ev-inp" id="ev-inp" rows="1" placeholder="행사명을 입력하세요 (Enter로 줄바꿈)">MIDAS SQUARE 1991</textarea><button class="btn-ap" onclick="applyEv()">적용</button></div></div>
   <div class="sec"><div class="sec-lbl">명찰 사이즈 (mm)</div><div class="sz-grid"><div class="sz-fld"><label>가로</label><div class="sz-inn"><input class="sz-inp" id="sz-w" type="number" min="10" max="500" placeholder="105"><span class="sz-unit">mm</span></div></div><div class="sz-fld"><label>세로</label><div class="sz-inn"><input class="sz-inp" id="sz-h" type="number" min="10" max="700" placeholder="148"><span class="sz-unit">mm</span></div></div></div><div class="sz-hint">미입력 시 기본값: A6 105 × 148 mm (298 × 420 px)</div><div class="sz-btns"><button class="btn-ol" style="flex:2" onclick="applySize()">사이즈 수정하기</button><button class="btn-gh" style="flex:1" onclick="resetSize()">초기화</button></div></div>
+  <div class="sec"><div class="sec-lbl">뒷면 · QR</div>
+    <div class="mode-tabs three"><button class="mode-tab active" id="bkm-none" onclick="setBackMode('none')">사용 안 함</button><button class="mode-tab" id="bkm-agenda" onclick="setBackMode('agenda')">행사 순서</button><button class="mode-tab" id="bkm-image" onclick="setBackMode('image')">이미지</button></div>
+    <div id="back-agenda" style="display:none">
+      <label class="bk-lbl" for="bk-title" style="margin-top:0">제목</label><input class="bk-inp" id="bk-title" value="행사 순서" oninput="setBack('title',this.value)">
+      <label class="bk-lbl" for="bk-text">순서 (한 줄에 하나씩, 엑셀에서 붙여넣기 가능)</label><textarea class="bk-inp" id="bk-text" rows="6" placeholder="10:00 등록 및 접수&#10;10:30 환영 인사&#10;11:00 기조연설" oninput="setBack('text',this.value)"></textarea>
+      <label class="bk-lbl" for="bk-note">안내 문구 (선택)</label><textarea class="bk-inp" id="bk-note" rows="2" placeholder="Wi-Fi, 문의처 등" oninput="setBack('note',this.value)"></textarea>
+      <div class="bk-lbl">색상</div><div class="bk-cols" id="bk-colors"></div>
+    </div>
+    <div id="back-image" style="display:none"><div class="bg-upload-row">
+      <button class="bg-upload-btn" onclick="document.getElementById('back-upload').click()"><div class="bg-upload-icon">+</div><div class="bg-upload-text"><div>뒷면 이미지 업로드</div><div class="bg-upload-hint">PNG · JPG · PDF</div></div></button>
+      <div class="bg-upload-preview" id="back-img-pv" style="display:none;"><img id="back-img" alt="뒷면 이미지"></div></div>
+      <input type="file" id="back-upload" accept=".png,.jpg,.jpeg,.pdf,application/pdf,image/*" style="display:none;" onchange="handleBackUpload(event)">
+    </div>
+    <div class="sh-st" id="back-st" style="margin-top:8px"></div>
+    <div class="bk-lbl" style="margin:14px 0 0">QR 코드 (뒷면에 들어가요)</div>
+    <label class="qr-row"><input type="checkbox" id="qr-ld" onchange="setQr('ld',this.checked)"><span>행사 안내 QR<small>모두 같은 링크 (행사 랜딩페이지 등)</small></span></label>
+    <div class="qr-opt" id="qr-ld-opt" style="display:none"><input class="bk-inp" id="qr-ld-url" placeholder="https://행사페이지 주소" aria-label="행사 안내 링크" oninput="setQrOpt('ldUrl',this.value)"><input class="bk-inp" value="행사 안내" aria-label="행사 안내 QR 문구" oninput="setQrOpt('ldLabel',this.value)"></div>
+    <label class="qr-row"><input type="checkbox" id="qr-ci" onchange="setQr('ci',this.checked)"><span>체크인 QR<small>사람마다 다른 값. 켜면 명단 표에 QR 칸이 생겨요</small></span></label>
+    <div class="qr-opt" id="qr-ci-opt" style="display:none"><input class="bk-inp" value="체크인" aria-label="체크인 QR 문구" oninput="setQrOpt('ciLabel',this.value)"><div class="sh-st" id="qr-st"></div><div class="ft-hint">QR은 누구나 찍어 볼 수 있어요. 이름·연락처 대신 참가번호나 체크인 링크만 넣으세요.</div></div>
+  </div>
   <div class="sec"><div class="sec-lbl">내보내기</div><button class="btn-pr" id="export-btn" onclick="openModal()">PDF 생성하기</button></div>
     <div class="s-foot"><button class="ver-btn" id="ver-btn" onclick="openReleases()" title="릴리즈 노트 보기"><span class="ver-dot"></span><b id="ver-label">v-</b>· 릴리즈 노트</button><p>기타문의 RPM 추진실 팀 - 조한정 프로</p></div>
 </aside>
@@ -980,7 +1051,9 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
     <div class="sz-badge" id="sz-badge">105 × 148 mm (298 × 420 px)</div>
   </div>
 
+  <div class="pv-sides" id="pv-sides" style="display:none"><button id="pvs-front" class="active" onclick="setPvSide('front')">앞면</button><button id="pvs-back" onclick="setPvSide('back')">뒷면</button></div>
   <div id="badge-card" class="badge-card" onclick="handleBadgeCardClick()">
+    <div id="badge-back" onclick="backClick(event)"></div>
     <div class="cbg-color" id="cbg-color" style="display:none;"></div>
     <img class="cbg" id="cbg" src="" alt="">
     <div id="badge-card-inner"></div>
@@ -1173,6 +1246,12 @@ const BGS={
 };
 let rows=[],dir=[{first:'',last:'',affil:''}];
 let ci=0,mode='direct',bgT='A',bgI=0,tpl='A',pmode='cur',nmOrd='fl',playout='single';
+// 뒷면·QR 상태. back.mode: none | agenda | image
+const back={mode:'none',title:'행사 순서',text:'',note:'',color:'#00bf90',img:null,overflow:false};
+const qrCfg={ci:false,ciLabel:'체크인',ld:false,ldUrl:'',ldLabel:'행사 안내'};
+const BACK_COLORS=['#00bf90','#7d56ff','#1986ff','#ffcc25','#f02864','#ff6e41','#191F28'];
+const AGENDA_SAMPLE='10:00\t등록 및 접수\n10:30\t환영 인사\n11:00\t기조연설\n12:00\t점심 식사\n13:30\t세션 1\n15:00\t네트워킹';
+let pvSide='front';
 let bgMode='template', customBgUrl=null, customShowEvent=true, customShowLogo=true, customTextColor='#fff';
 let nameStyle='foreign';
 const KR_DEFAULTS={nameFs:70, affilFs:15, nameY:0, affilY:0, evFs:13, evY:0};
@@ -1257,8 +1336,9 @@ function renderDir(){
     tr.addEventListener('click',()=>selDir(i));
     const td0=document.createElement('td'),dv=document.createElement('div');
     dv.className='cn-val';dv.textContent=i+1;td0.appendChild(dv);tr.appendChild(td0);
-    [['first',phMap.first],['last',phMap.last],['affil',phMap.affil]].forEach(([k,ph])=>{
+    [['first',phMap.first],['last',phMap.last],['affil',phMap.affil],['qr','번호·링크']].forEach(([k,ph])=>{
       const td=document.createElement('td'),inp=document.createElement('input');
+      if(k==='qr')td.className='cq';
       inp.className='ci';inp.placeholder=(!r.first&&!r.last&&!r.affil)?ph:'';inp.value=r[k]||'';
       inp.addEventListener('focus',()=>selDir(i));
       inp.addEventListener('input',e=>{dir[i][k]=e.target.value;syncRows();});
@@ -1336,17 +1416,18 @@ function doPaste(txt,sr,sf){
     const others=dir.some((r,i)=>r&&(i<sr||i>=sr+recs.length)&&(r.first||r.last||r.affil));
     const ownEv=evs.length>1||(evs.length===1&&others&&evs[0]!==getEv());
     recs.forEach((r,k)=>{
-      const row={first:r.first,last:r.last,affil:r.affil};
+      const row={first:r.first,last:r.last,affil:r.affil};if(r.qr)row.qr=r.qr;
       if(ownEv&&r.event)row.event=r.event;
       dir[sr+k]=row;
     });
     if(evs.length===1&&!ownEv)document.getElementById('ev-inp').value=evs[0];
-    msg=`제목 행을 인식해 ${recs.length}명을 넣었어요 (성·이름·소속 자동 맞춤)`+(ownEv&&evs.length===1?` · 행사명 "${evs[0]}"은 붙여넣은 사람에게만 적용`:'')+autoNameStyle(recs);
+    msg=`제목 행을 인식해 ${recs.length}명을 넣었어요 (성·이름·소속 자동 맞춤)`+qrFound(recs)+(ownEv&&evs.length===1?` · 행사명 "${evs[0]}"은 붙여넣은 사람에게만 적용`:'')+autoNameStyle(recs);
   }else{
     let fields=['first','last','affil'],split=false;
+    if(qrCfg.ci)fields.push('qr'); // QR 칸이 보일 때만
     const sc=Math.max(0,fields.indexOf(sf));
     if(sc===0&&maxLen(aoa)>=2){ // 첫 칸부터 여러 열을 붙여넣으면 내용으로 성·이름 순서를 추정
-      if(d.map.last===0)fields=['last','first','affil'];
+      if(d.map.last===0)[fields[0],fields[1]]=['last','first'];
       else if(d.map.last==='split'){ // '성명 | 소속'. 영문 두 열은 '이름 | 성'과 구분할 수 없어 칸 순서대로 둔다
         const nm=aoa.map(r=>String(r[0]??'').trim()).filter(Boolean);
         if(nm.filter(x=>CJK_NAME.test(x)).length/(nm.length||1)>=0.5){fields=['first','affil'];split=true;}
@@ -1372,7 +1453,7 @@ function autoNameStyle(recs){
   switchNameStyle(want);
   return want==='kr'?' · 상세(한 줄) 표기로 전환':' · 기본 표기로 전환';
 }
-function syncRows(){const ev=getEv();rows=dir.map(r=>({event:r.event||ev,first:r.first||'',last:r.last||'',affil:r.affil||''}));if(ci>=rows.length)ci=Math.max(0,rows.length-1);render();updNav();}
+function syncRows(){const ev=getEv();rows=dir.map(r=>({event:r.event||ev,first:r.first||'',last:r.last||'',affil:r.affil||'',qr:String(r.qr||'').trim()}));if(ci>=rows.length)ci=Math.max(0,rows.length-1);render();updNav();}
 
 // ── 참석자 명단 가져오기 (구글 시트 링크 / 엑셀·CSV 파일) ──
 // 불러온 데이터는 열 매핑을 거쳐 '직접 입력' 표(dir)로 들어가므로, 넣은 뒤에도 표에서 바로 수정할 수 있다.
@@ -1390,6 +1471,7 @@ function classifyHeader(h){
   if(new RegExp('^(이름|名|名字|firstname|givenname|first)'+H_SUF).test(n))return 'first';
   if(/^(소속|所屬|所属)/.test(n)||new RegExp('^(회사|회사명|기관|기관명|단체|단체명|학교|학교명|公司|公司名稱|公司名称|單位|单位|單位名稱|单位名称|服務單位|服务单位|機構|机构|機關|机关|會社|会社|会社名|學校|学校|company|companyname|affiliation|organization|organisation|org|institution)'+H_SUF).test(n))return 'affil';
   if(new RegExp('^(행사|행사명|活動|活动|活動名稱|活动名称|イベント|event|eventname)'+H_SUF).test(n))return 'event';
+  if(/^(qr|체크인|checkin|참가번호|등록번호|접수번호|티켓번호|ticket(no|number|id|code)?$|報到|报到)/.test(n))return 'qr';
   return null;
 }
 // 같은 종류의 열이 여러 개면(예: 이름(국문)/이름(영문)) 현재 표기 방식에 맞는 쪽을 고른다
@@ -1430,7 +1512,7 @@ function impDetect(aoa){
     if(full>=0)first=full;
     last=first>=0?'split':-1;
   }else if(first<0&&full>=0)first=full; // 예: Name / Surname → Name이 이름
-  return {hdr:best,map:{first,last,affil:pickCol(types,hdrs,'affil'),event:pickCol(types,hdrs,'event')}};
+  return {hdr:best,map:{first,last,affil:pickCol(types,hdrs,'affil'),event:pickCol(types,hdrs,'event'),qr:pickCol(types,hdrs,'qr')}};
 }
 // "손흥민" → 손/흥민, "남궁민수" → 남궁/민수, "Heung Min Son" → Heung Min/Son, "Son, Heung Min" → Heung Min/Son
 const KR_DOUBLE=['남궁','황보','제갈','사공','선우','서문','독고','동방','어금','망절',
@@ -1458,7 +1540,7 @@ function impBuild(o=imp){
     if(map.last==='split'){const s=splitName(first);first=s.first;last=s.last;}
     const affil=g(row,map.affil),event=g(row,map.event);
     if(!first&&!last&&!affil)continue;
-    out.push({first,last,affil,event,line:r0+r+1});
+    out.push({first,last,affil,event,qr:g(row,map.qr),line:r0+r+1});
   }
   return out;
 }
@@ -1539,6 +1621,7 @@ function impRender(){
       <label>성</label><select class="imp-sel" onchange="impSetMap('last',this.value)">${lastOpts}</select>
       <label>소속</label><select class="imp-sel" onchange="impSetMap('affil',this.value)">${colOpts(map.affil)}</select>
       <label>행사명</label><select class="imp-sel" onchange="impSetMap('event',this.value)">${colOpts(map.event)}</select>
+      <label>체크인 QR</label><select class="imp-sel" onchange="impSetMap('qr',this.value)">${colOpts(map.qr??-1)}</select>
     </div>
     <div class="imp-stat"><b>${recs.length}명</b> 인식${warn?'':' · 확인된 문제 없음'}</div>${warn}
     ${recs.length?`<div class="imp-prev"><table><thead><tr><th>이름</th><th>성</th><th>소속</th></tr></thead><tbody>${prev}</tbody></table>${recs.length>4?`<div class="imp-more">외 ${recs.length-4}명</div>`:''}</div>`:''}
@@ -1551,11 +1634,13 @@ function impApply(){
   // 행사명 열이 있으면 가장 많이 쓰인 값을 행사명 칸에 넣고, 행사명이 여러 종류면 사람마다 자기 행사명을 유지한다
   const cnt={};recs.forEach(r=>{if(r.event)cnt[r.event]=(cnt[r.event]||0)+1;});
   const evs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),multiEv=evs.length>1;
-  dir=recs.map(r=>multiEv&&r.event?{first:r.first,last:r.last,affil:r.affil,event:r.event}:{first:r.first,last:r.last,affil:r.affil});
+  dir=recs.map(r=>({first:r.first,last:r.last,affil:r.affil,...(multiEv&&r.event?{event:r.event}:{}),...(r.qr?{qr:r.qr}:{})}));
   if(evs.length)document.getElementById('ev-inp').value=evs[0];
   ci=0;switchMode('direct');syncRows();
-  toast(recs.length+'명을 명단에 넣었어요'+(multiEv?` · 행사 ${evs.length}종`:'')+autoNameStyle(recs));
+  toast(recs.length+'명을 명단에 넣었어요'+(multiEv?` · 행사 ${evs.length}종`:'')+qrFound(recs)+autoNameStyle(recs));
 }
+// 명단에 QR 값이 있는데 체크인 QR이 꺼져 있으면 알려준다
+function qrFound(recs){const n=recs.filter(r=>r.qr).length;return n?` · QR 값 ${n}개`+(qrCfg.ci?'':' (‘뒷면 · QR’에서 켜세요)'):'';}
 
 function parseSheetUrl(u){
   const gid=(u.match(/[#&?]gid=(\d+)/)||[])[1]||'',q=gid?'&gid='+gid:'';
@@ -1976,6 +2061,7 @@ function render(){
     inner.innerHTML = buildCardHTML(d.event, d.first, d.last, d.affil, cW, cH, tpl);
     inner.classList.remove('preview-placeholder');
   }
+  renderBack();
 }
 
 function mW(txt,fam,wt,fs,ls){const m=document.getElementById('M');m.style.cssText='font-family:'+fam+';font-weight:'+wt+';font-size:'+fs+'px;letter-spacing:'+ls+';';m.textContent=txt;return m.offsetWidth;}
@@ -1987,12 +2073,204 @@ function calcEvFs(txt,max=13,fam=mainStack(),wt=600){const m=document.getElement
 function updNav(){const n=rows.length;document.getElementById('nav-pill').textContent=n?(ci+1)+' / '+n:'- / -';document.getElementById('prev-btn').disabled=ci<=0;document.getElementById('next-btn').disabled=ci>=n-1||n===0;}
 function goNav(d){ci=Math.max(0,Math.min(rows.length-1,ci+d));render();updNav();if(mode==='direct')renderDir();}
 
-function openModal(){if(!rows.length){toast('먼저 데이터를 입력하세요');return;}selDpi(pdfDpi,true);selOpt('cur');selLayout('single');document.getElementById('opt-cur-sub').textContent=rows[ci].first+' '+rows[ci].last;document.getElementById('opt-all-sub').textContent='전체 '+rows.length+'명 일괄 생성';document.getElementById('pdf-modal').classList.add('show');}
+function openModal(){if(!rows.length){toast('먼저 데이터를 입력하세요');return;}const bi=document.getElementById('pdf-back-info');bi.className='sh-st'+(backActive()?' info':'');bi.textContent=`뒷면도 함께 만들어요 (${backLabel()}). 앞면·뒷면이 번갈아 나와요.`;selDpi(pdfDpi,true);selOpt('cur');selLayout('single');document.getElementById('opt-cur-sub').textContent=rows[ci].first+' '+rows[ci].last;document.getElementById('opt-all-sub').textContent='전체 '+rows.length+'명 일괄 생성';document.getElementById('pdf-modal').classList.add('show');}
 function closeModal(){document.getElementById('pdf-modal').classList.remove('show');}
 function selOpt(m){pmode=m;document.getElementById('opt-cur').classList.toggle('sel',m==='cur');document.getElementById('opt-all').classList.toggle('sel',m==='all');const sub=document.getElementById('all-sub-opts');sub.classList.toggle('show',m==='all');if(m==='all')animatePanel(sub.querySelector('.mo-sub-grid'));}
 function selLayout(l){playout=l;document.getElementById('layout-single').classList.toggle('sel',l==='single');document.getElementById('layout-duo').classList.toggle('sel',l==='duo');}
 document.getElementById('pdf-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
 document.getElementById('update-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeUpdateModal();});
+
+// ── 뒷면(행사 순서 / 이미지) · QR ──
+// 뒷면은 전원 공통이고, 체크인 QR만 사람마다 다르다. QR은 항상 뒷면에 들어간다.
+// 시간 | 내용 나누기. 엑셀 표(탭)와 "10:00 등록" 형식을 모두 받는다. 시간이 없는 줄은 내용만
+const TM='(?:(?:오전|오후|am|pm)\\s*)?\\d{1,2}(?::\\d{2}(?::\\d{2})?|시(?:\\s*\\d{1,2}분)?)(?:\\s*(?:am|pm))?';
+const TM_RANGE=new RegExp(`^(${TM}(?:\\s*[-–—~～]\\s*(?:${TM})?)?)(?=\\s|$)\\s*(.*)$`,'i'),TM_ONLY=new RegExp(`^${TM}$`,'i');
+function parseAgenda(t){
+  return tsvToAoa(t).map(cells=>{
+    let c=cells.map(x=>String(x).replace(/\s+/g,' ').trim()).filter(Boolean);
+    if(!c.length)return null;
+    if(c.length>2&&TM_ONLY.test(c[0])&&TM_ONLY.test(c[1]))c=[c[0]+' – '+c[1],...c.slice(2)]; // 시작 | 종료 | 내용
+    const m=c[0].match(TM_RANGE);
+    if(m)return {t:m[1].trim(),s:[m[2],...c.slice(1)].filter(Boolean).join(' · ')};
+    return {t:'',s:c.join(' · ')};
+  }).filter(Boolean);
+}
+// 'example.com/event'처럼 적어도 휴대폰이 링크로 인식하게 https://를 붙인다
+const normUrl=u=>{u=String(u||'').trim();return u&&!/^[a-z][a-z0-9+.-]*:/i.test(u)&&/^[^\s/]+\.[^\s/]{2,}/.test(u)?'https://'+u:u;};
+const qrCache=new Map();
+// → {url,n} (n: 여백 포함 한 변의 칸 수) / 내용이 너무 길면 null
+function qrImage(txt){
+  if(qrCache.has(txt))return qrCache.get(txt);
+  let out=null;
+  try{
+    qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+    const q=qrcode(0,'M');q.addData(txt);q.make();
+    const c=q.getModuleCount(),n=c+8,px=Math.max(8,Math.ceil(720/n)),cv=document.createElement('canvas');
+    cv.width=cv.height=n*px;const g=cv.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
+    for(let y=0;y<c;y++)for(let x=0;x<c;x++)if(q.isDark(y,x))g.fillRect((x+4)*px,(y+4)*px,px,px);
+    out={url:cv.toDataURL('image/png'),n};
+  }catch(e){console.warn('QR',e);}
+  if(qrCache.size>300)qrCache.clear();
+  qrCache.set(txt,out);return out;
+}
+// 이 사람의 뒷면에 들어갈 QR 목록
+function backQrs(r){
+  const a=[];
+  if(qrCfg.ci)a.push({v:String(r.qr||'').trim(),label:qrCfg.ciLabel.trim(),miss:'QR 값 없음'});
+  if(qrCfg.ld)a.push({v:normUrl(qrCfg.ldUrl),label:qrCfg.ldLabel.trim(),miss:'링크를 입력하세요'});
+  return a;
+}
+const backHasBody=()=>back.mode==='image'?!!back.img:!!(back.text.trim()||back.note.trim());
+// 인쇄할 뒷면이 있는지 (뒷면을 골랐어도 내용이 하나도 없으면 앞면만)
+const backActive=(list=rows)=>back.mode!=='none'&&(backHasBody()||list.some(r=>backQrs(r).some(q=>q.v)));
+const backShared=()=>!qrCfg.ci&&(back.mode==='image'||new Set(rows.map(r=>r.event)).size<=1); // 모두 같은 뒷면인지
+const isDarkHex=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)<165;};
+const backK=(W,H)=>Math.max(.5,Math.min(2.5,Math.sqrt(W*H/(298*420)))); // A6 기준 크기 배율
+function qrSize(n,W,H){ // QR 한 변(px, 여백 포함)
+  const only=!backHasBody()&&back.mode!=='image',k=backK(W,H);
+  if(W>H)return Math.floor(Math.min((only?170:110)*k,only?(W-40)/n-12:W*.34,(only?H*.55:H*.72/n)-20*k));
+  return Math.floor(Math.min((only?170:100)*k,(W-32)/n-12,H*(only?.42:.26)));
+}
+function buildBackHTML(r,W,H,preview){
+  const k=backK(W,H),px=v=>Math.round(v*k*10)/10;
+  const fam=mainStack(),w7=nearestWt(fontCfg.main,700),w5=nearestWt(fontCfg.main,500);
+  const land=W>H,qs=backQrs(r).filter(q=>q.v||preview);
+  const qz=qs.length?qrSize(qs.length,W,H):0;
+  const qrH=qs.map(q=>{
+    const im=q.v&&qrImage(q.v);
+    const pic=im?`<img src="${im.url}" style="display:block;width:${qz}px;height:${qz}px;">`
+      :(preview?`<div style="width:${qz}px;height:${qz}px;border:1.5px dashed #B0B8C1;border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${px(9)}px;color:#8B95A1;padding:4px;">${q.v?'내용이 너무 길어요':q.miss}</div>`:'');
+    return pic&&`<div style="background:#fff;border-radius:${px(6)}px;padding-bottom:${q.label?px(5):0}px;text-align:center;">${pic}${q.label?`<div style="width:${qz}px;font-size:${px(11)}px;font-weight:${w7};line-height:1.2;color:#191F28;overflow-wrap:anywhere;">${ftHTML(q.label)}</div>`:''}</div>`;
+  }).filter(Boolean).join('');
+  const base=`position:absolute;left:0;top:0;width:${W}px;height:${H}px;overflow:hidden;background-color:#fff;font-family:${fam};box-sizing:border-box;`;
+  back.overflow=false;
+  if(back.mode==='image'){
+    const bg=back.img?`background-image:url(${back.img});background-size:cover;background-position:center;background-repeat:no-repeat;`:'';
+    const empty=!back.img&&preview?`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#8B95A1;">뒷면 이미지를 올려 주세요</div>`:'';
+    return `<div style="${base}${bg}">${empty}${qrH?`<div style="position:absolute;left:0;right:0;bottom:${px(20)}px;display:flex;justify-content:center;gap:${px(12)}px;">${qrH}</div>`:''}</div>`;
+  }
+  const sample=preview&&!backHasBody()&&!qs.length; // 아직 입력 전이면 예시를 흐리게
+  const items=parseAgenda(sample?AGENDA_SAMPLE:back.text),note=back.note.trim(),ev=r.event||getEv(),hasBody=items.length||note;
+  const fg=isDarkHex(back.color)?'#fff':'#191F28',title=hasBody||sample||!ev?back.title.trim():''; // QR만 있으면 행사명이 제목
+  const head=`<div style="flex:none;background:${back.color};color:${fg};padding:${px(16)}px ${px(20)}px ${px(13)}px;">`
+    +(ev?`<div style="font-size:${px(title?11:18)}px;font-weight:${title?w5:w7};line-height:1.3;opacity:${title?.85:1};white-space:pre-wrap;">${ftHTML(ev)}</div>`:'')
+    +(title?`<div style="font-size:${px(20)}px;font-weight:${w7};line-height:1.25;">${ftHTML(title)}</div>`:'')+`</div>`;
+  const body=fs=>{
+    const tw=Math.max(0,...items.filter(i=>i.t).map(i=>mW(i.t,fam,w7,fs,'0em')));
+    const list=items.map((i,j)=>`<div style="display:flex;align-items:flex-start;padding:${(fs*.42).toFixed(1)}px 0;${j?'border-top:1px solid #E5E8EB;':''}font-size:${fs}px;line-height:1.35;color:#191F28;">`
+      +(i.t?`<div style="flex:none;width:${tw+Math.ceil(fs*.9)}px;font-weight:${w7};white-space:nowrap;">${ftHTML(i.t)}</div>`:'')
+      +`<div style="flex:1;min-width:0;font-weight:${i.t?w5:w7};overflow-wrap:anywhere;word-break:keep-all;">${ftHTML(i.s)}</div></div>`).join('');
+    return list+(note?`<div style="margin-top:${(fs*.6).toFixed(1)}px;padding:${(fs*.6).toFixed(1)}px ${(fs*.8).toFixed(1)}px;background:#F2F4F6;border-radius:${px(5)}px;font-size:${(fs*.88).toFixed(1)}px;font-weight:${w5};line-height:1.45;color:#4E5968;white-space:pre-wrap;overflow-wrap:anywhere;">${ftHTML(note)}</div>`:'');
+  };
+  const make=fs=>`<div style="${base}display:flex;flex-direction:column;">${head}<div style="flex:1;min-height:0;display:flex;flex-direction:${land?'row':'column'};${hasBody?'':'align-items:center;justify-content:center;'}">`
+    +(hasBody?`<div data-fit style="flex:1;min-height:0;min-width:0;overflow:hidden;padding:${px(9)}px ${px(20)}px;${sample?'opacity:.35;':''}">${body(fs)}</div>`:'')
+    +(qrH?`<div style="flex:none;display:flex;flex-direction:${land&&hasBody?'column':'row'};align-items:center;justify-content:center;gap:${px(12)}px;padding:${hasBody&&!land?`${px(2)}px ${px(12)}px ${px(14)}px`:`0 ${px(12)}px`};">${qrH}</div>`:'')
+    +`</div></div>`;
+  // 순서가 많으면 들어갈 때까지 글자를 줄인다
+  let fs=Math.max(8,Math.round(14*k)),html=make(fs);
+  if(hasBody){
+    const box=document.createElement('div');box.style.cssText=`position:fixed;left:-9999px;top:0;width:${W}px;height:${H}px;`;document.body.appendChild(box);
+    for(;;){
+      box.innerHTML=html;const f=box.querySelector('[data-fit]');
+      if(f.scrollHeight<=f.clientHeight+1)break;
+      if(fs<=6){back.overflow=true;break;}
+      fs-=.5;html=make(fs);
+    }
+    box.remove();
+  }
+  return html;
+}
+function renderBack(){
+  const on=back.mode!=='none';
+  if(!on)pvSide='front';
+  document.getElementById('pv-sides').style.display=on?'':'none';
+  ['front','back'].forEach(s=>document.getElementById('pvs-'+s).classList.toggle('active',pvSide===s));
+  const el=document.getElementById('badge-back'),show=on&&pvSide==='back';
+  el.style.display=show?'block':'none';
+  if(show){el.innerHTML=buildBackHTML(rows[ci]||{event:getEv()},cW,cH,true);el.style.cursor=back.mode==='image'&&!back.img?'pointer':'';}
+  if(show&&back.overflow)showSt('내용이 많아 뒷면에 다 들어가지 않아요. 줄 수를 줄여 주세요.','err','back-st');
+  else document.getElementById('back-st').className='sh-st';
+  if(qrCfg.ci){
+    const p=rows.filter(r=>r.first||r.last||r.affil),n=p.filter(r=>r.qr).length;
+    showSt(p.length?`명단 ${p.length}명 중 ${n}명에 QR 값이 있어요`+(n<p.length?'. 위 표의 QR 칸을 채워 주세요':''):'명단 표의 QR 칸에 값을 넣어 주세요',n&&n===p.length?'ok':'info','qr-st');
+  }
+}
+function setPvSide(s){pvSide=s;renderBack();}
+function setBackMode(m){
+  back.mode=m;
+  ['none','agenda','image'].forEach(x=>document.getElementById('bkm-'+x).classList.toggle('active',x===m));
+  document.getElementById('back-agenda').style.display=m==='agenda'?'':'none';
+  document.getElementById('back-image').style.display=m==='image'?'':'none';
+  // QR은 뒷면에 들어가므로 뒷면을 끄면 QR도 끈다
+  if(m==='none'&&(qrCfg.ci||qrCfg.ld)){setQr('ci',false);setQr('ld',false);toast('뒷면을 꺼서 QR도 함께 껐어요');}
+  pvSide=m==='none'?'front':'back';renderBack();
+}
+function setBack(k,v){back[k]=v;pvSide='back';renderBack();}
+function setBackColor(c){document.querySelectorAll('.bk-col').forEach(b=>b.classList.toggle('active',b.dataset.c===c));setBack('color',c);}
+function setQr(k,on){
+  qrCfg[k]=on;document.getElementById('qr-'+k).checked=on;document.getElementById('qr-'+k+'-opt').style.display=on?'':'none';
+  if(k==='ci'){document.querySelector('.dt').classList.toggle('qr',on);renderDir();}
+  if(on&&back.mode==='none')setBackMode('agenda');
+  if(on)pvSide='back';
+  renderBack();
+}
+function setQrOpt(k,v){qrCfg[k]=v;pvSide='back';renderBack();}
+async function handleBackUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const url=file.type==='application/pdf'||/\.pdf$/i.test(file.name)?await loadPDFAsImage(file)
+      :await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
+    const im=new Image();im.src=url;await im.decode(); // 깨진 파일이면 여기서 걸린다
+    back.img=url;
+    document.getElementById('back-img').src=url;document.getElementById('back-img-pv').style.display='flex';
+    pvSide='back';renderBack();toast('뒷면 이미지를 넣었어요');
+  }catch(err){console.error(err);toast('뒷면 이미지를 읽지 못했어요');}
+  finally{e.target.value='';}
+}
+function backClick(e){e.stopPropagation();if(back.mode==='image'&&!back.img)document.getElementById('back-upload').click();}
+document.getElementById('bk-colors').innerHTML=BACK_COLORS.map(c=>`<button class="bk-col${c===back.color?' active':''}" data-c="${c}" style="background:${c}" onclick="setBackColor('${c}')" aria-label="뒷면 색 ${c}"></button>`).join('');
+// 뒷면에 관한 생성 전 확인 사항
+function backWarnings(list){
+  if(back.mode==='none')return [];
+  if(!backActive(list))return ['■ 뒷면 내용이 비어 있어요. 앞면만 만들어요.'];
+  const w=[],no=a=>a.slice(0,10).map(x=>(x+1)+'번').join(', ')+(a.length>10?' 외':''),idx=r=>rows.indexOf(r);
+  if(back.mode==='image'&&!back.img)w.push('■ 뒷면 이미지를 올리지 않아 흰 배경으로 만들어요.');
+  if(qrCfg.ld&&!normUrl(qrCfg.ldUrl))w.push('■ 행사 안내 QR의 링크가 비어 있어 QR을 넣지 않아요.');
+  if(qrCfg.ci){
+    const miss=list.filter(r=>!r.qr);
+    if(miss.length)w.push(`■ 체크인 QR 값이 없는 명찰 ${miss.length}장 (QR 없이 만들어요)\n· ${no(miss.map(idx))}`);
+    const m=new Map();rows.forEach((r,i)=>{if(r.qr)m.set(r.qr,[...(m.get(r.qr)||[]),i]);});
+    const dup=[...m.values()].filter(a=>a.length>1&&a.some(i=>list.includes(rows[i])));
+    if(dup.length)w.push(`■ 체크인 QR 값이 서로 같은 사람이 있어요\n`+dup.slice(0,5).map(a=>'· '+no(a)).join('\n')+(dup.length>5?`\n· 외 ${dup.length-5}건`:''));
+  }
+  const bad=new Set(),dense=new Set();
+  list.forEach(r=>{
+    const q=backQrs(r).filter(x=>x.v),mm=q.length?qrSize(q.length,cW,cH)*cWm/cW:0;
+    q.forEach(x=>{const im=qrImage(x.v);if(!im)bad.add(idx(r));else if(mm/im.n<.33)dense.add(idx(r));});
+  });
+  if(bad.size)w.push(`■ 내용이 너무 길어 QR을 만들 수 없는 명찰 ${bad.size}장\n· ${no([...bad])}`);
+  if(dense.size)w.push(`■ QR이 촘촘해서 잘 안 찍힐 수 있는 명찰 ${dense.size}장 (링크를 짧게 하면 좋아져요)\n· ${no([...dense])}`);
+  buildBackHTML(list[0],cW,cH);
+  if(back.overflow)w.push('■ 뒷면 내용이 많아 아래쪽이 잘려요. 줄 수를 줄여 주세요.');
+  return w;
+}
+async function renderBackImage(r){
+  const wrap=document.createElement('div');
+  wrap.style.cssText=`position:fixed;left:-9999px;top:0;width:${cW}px;height:${cH}px;overflow:hidden;background:#fff;`;
+  wrap.innerHTML=buildBackHTML(r,cW,cH);document.body.appendChild(wrap);
+  let cvs;
+  try{
+    await Promise.all([...wrap.querySelectorAll('img')].map(i=>i.decode()));
+    cvs=await html2canvas(wrap,{scale:(cWm/25.4*pdfDpi)/cW,useCORS:true,backgroundColor:'#fff'});
+  }finally{wrap.remove();}
+  const url=cvs.toDataURL('image/png');
+  if(!url.startsWith('data:image/png'))throw new Error('뒷면 이미지가 너무 커서 만들 수 없어요');
+  return url;
+}
+const backLabel=()=>[backHasBody()?(back.mode==='image'?'업로드한 이미지':'행사 순서'):'',qrCfg.ci?'체크인 QR':'',qrCfg.ld&&normUrl(qrCfg.ldUrl)?'행사 안내 QR':''].filter(Boolean).join(' · ');
+// 양면 인쇄 설정: 종이를 좌우로 넘기는 방향이어야 앞뒤가 맞는다
+const duplexTip=duo=>`양면 인쇄에서 <b>${duo||cWm>cHm?'짧은':'긴'} 쪽으로 넘기기</b>를 고르세요`;
 
 function setProg(k,n){const b=document.getElementById('export-btn');if(b)b.textContent='생성 중… '+k+' / '+n;}
 // ── PDF 해상도 ──
@@ -2015,7 +2293,7 @@ async function confirmExport(){
   try{
     const list=pmode==='all'?rows:[rows[ci]];
     // 생성 전 검사: 폰트 로딩 + 없는 글자 + 이름이 빈 명찰
-    const {subst,pc:missing}=await prepareFontsFor(list);
+    const {subst,pc:missing,back:backBad}=await prepareFontsFor(list);
     if(pmode!=='all')[...subst,...missing].forEach(m=>m.i=ci); // 현재 명찰: 실제 행 번호로
     const noName=list.map((r,i)=>({r,i:pmode==='all'?i:ci})).filter(x=>!(x.r.first||'').trim()&&!(x.r.last||'').trim());
     const warns=[];
@@ -2025,11 +2303,13 @@ async function confirmExport(){
     if(noName.length){
       warns.push(`■ 이름이 비어 있는 명찰 ${noName.length}장\n· `+noName.slice(0,10).map(x=>`${x.i+1}번`).join(', ')+(noName.length>10?' 외':''));
     }
+    if(backBad.length)warns.push(`■ 뒷면에 어떤 지정 폰트에도 없는 글자가 있어요: ${backBad.slice(0,10).join(' ')}`);
+    warns.push(...backWarnings(list));
     if(warns.length&&!confirm(`생성 전 검사에서 확인할 내용이 있어요.\n\n${warns.join('\n\n')}\n\n그래도 PDF를 만들까요?`))return;
     btn.textContent='생성 중...';
     const t0=performance.now();
     const res=await exportPDF(pmode==='all',playout);
-    showResult({...res,sec:(performance.now()-t0)/1000,missing:missing.length,subst,noName:noName.length,list});
+    showResult({...res,sec:(performance.now()-t0)/1000,missing:missing.length,backBad:backBad.length,subst,noName:noName.length,list});
   }catch(e){
     console.error(e);
     alert('PDF를 만들지 못했어요.\n\n'+(pdfDpi>150?`해상도(지금 ${pdfDpi} DPI)를 낮추거나 `:'')+'인원을 나눠서 다시 시도해 주세요. 계속 안 되면 페이지를 새로고침해 주세요.\n\n오류 내용: '+(e&&e.message||e));
@@ -2039,6 +2319,9 @@ async function exportPDF(all=false, layout='single'){
   const {jsPDF}=window.jspdf;
   const list=all?rows:[rows[ci]];
   let pdf,name;
+  // 뒷면: 모두 같으면 한 번만 그려서 같이 쓴다 (속도·파일 크기)
+  const useBack=backActive(list),shared=backShared();let sharedImg=null;
+  const backImg=async r=>shared?(sharedImg??=await renderBackImage(r)):renderBackImage(r);
   if(all && layout==='duo'){
     // A4 가로(297×210mm) 대지에 명찰 2장을 좌우로, 1px 간격
     const A4W=297, A4H=210;
@@ -2054,6 +2337,11 @@ async function exportPDF(all=false, layout='single'){
       setProg(k+1,list.length);const img=await renderCanvasImage(list[k]);
       const x=x0+slot*(cWm+gap);
       pdf.addImage(img,'PNG',x,y0,cWm,cHm,undefined,'FAST');
+      // 대지의 앞면이 다 차면 뒷면 대지를 이어서. 종이를 좌우로 넘기므로 좌우 순서를 뒤집는다
+      if(useBack&&(slot===perPage-1||k===list.length-1)){
+        pdf.addPage();
+        for(let s=0;s<=slot;s++)pdf.addImage(await backImg(list[k-slot+s]),'PNG',A4W-(x0+s*(cWm+gap))-cWm,y0,cWm,cHm,undefined,'FAST');
+      }
     }
     name='badges_all_A4.pdf';
   } else {
@@ -2064,6 +2352,7 @@ async function exportPDF(all=false, layout='single'){
       if(all)setProg(k+1,list.length);
       const img=await renderCanvasImage(list[k]);
       pdf.addImage(img,'PNG',0,0,cWm,cHm,undefined,'FAST');
+      if(useBack){pdf.addPage();pdf.addImage(await backImg(list[k]),'PNG',0,0,cWm,cHm,undefined,'FAST');}
     }
     name=all?'badges_all.pdf':('badge_'+((list[0].last||'')+(list[0].first||'')||'1')+'.pdf');
   }
@@ -2071,7 +2360,7 @@ async function exportPDF(all=false, layout='single'){
   if(lastPdf)URL.revokeObjectURL(lastPdf.url);
   lastPdf={url:URL.createObjectURL(blob),name};
   redownloadPDF();
-  return {name,bytes:blob.size,pages:pdf.getNumberOfPages(),count:list.length,layout:all&&layout==='duo'?'duo':'single'};
+  return {name,bytes:blob.size,pages:pdf.getNumberOfPages(),count:list.length,back:useBack,layout:all&&layout==='duo'?'duo':'single'};
 }
 function redownloadPDF(){if(!lastPdf)return;const a=document.createElement('a');a.href=lastPdf.url;a.download=lastPdf.name;document.body.appendChild(a);a.click();a.remove();}
 function closeResult(){document.getElementById('res-modal').classList.remove('show');}
@@ -2082,12 +2371,13 @@ function showResult(r){
   const bgLbl=bgMode==='custom'?'직접 업로드한 배경':`템플릿 ${bgT}-${bgI+1}`;
 
   const rowsH=[
-    ['명찰',`<b>${r.count.toLocaleString()}명</b> <small>· ${r.pages.toLocaleString()}페이지${r.layout==='duo'?' (A4 가로에 2장씩)':' (명찰 크기 페이지에 1장씩)'}</small>`],
+    ['명찰',`<b>${r.count.toLocaleString()}명</b> <small>· ${r.pages.toLocaleString()}페이지${r.layout==='duo'?' (A4 가로에 2장씩)':' (명찰 크기 페이지에 1장씩)'}${r.back?' · 양면':''}</small>`],
     ['사이즈',badgeSizeLabel()+(r.layout==='duo'?' <small>· 용지 A4 가로 297 × 210 mm</small>':'')],
     ['해상도',`${pdfDpi} DPI <small>· 명찰 1장 ${w.toLocaleString()} × ${h.toLocaleString()} px</small>`],
     ['폰트',(nameStyle==='kr'&&(krCtrl.nameFont||krCtrl.affilFont||krCtrl.evFont)?`이름 <b>${escH(elFont('nameFont'))}</b> <small>(굵기 ${nearestWt(elFont('nameFont'),fontCfg.weight)})</small><br>소속 <b>${escH(elFont('affilFont'))}</b> · 행사명 <b>${escH(elFont('evFont'))}</b>`:`<b>${escH(fontCfg.main)}</b> <small>(굵기 ${nameWt()})</small>`)+(r.subst.length?`<br><small>폰트에 없는 글자는 Pretendard·Noto Sans TC로 대체 · ${r.subst.length}명 (예: ${escH(r.subst[0].name)} — ${escH(r.subst[0].bad.slice(0,4).join(' '))})</small>`:'')],
     ['표기 방식',styleLbl],
     ['배경',bgLbl],
+    ...(r.back?[['뒷면',`${escH(backLabel())}<br><small>앞면 다음 쪽이 뒷면이에요. ${duplexTip(r.layout==='duo')}</small>`]]:[]),
     ['행사명',evs.length>1?`${evs.length}종 <small>(${escH(evs.slice(0,3).join(', '))}${evs.length>3?' 외':''})</small>`:escH(evs[0]||'(없음)')],
     ['파일',`${escH(r.name)} <small>· ${fmtBytes(r.bytes)} · ${r.sec<60?Math.max(1,Math.round(r.sec))+'초':Math.floor(r.sec/60)+'분 '+Math.round(r.sec%60)+'초'} 걸림</small>`],
   ];
@@ -2095,6 +2385,7 @@ function showResult(r){
   document.getElementById('res-tbl').innerHTML=rowsH.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('');
   const issues=[];
   if(r.missing)issues.push(`PC 기본 폰트로 찍힌 글자가 있는 명찰 ${r.missing}장`);
+  if(r.backBad)issues.push('뒷면에 PC 기본 폰트로 찍힌 글자');
   if(r.noName)issues.push(`이름이 빈 명찰 ${r.noName}장`);
   document.getElementById('res-check').innerHTML=issues.length
     ?`<div class="res-check warn">⚠ 확인 필요: ${issues.join(' · ')}</div>`
@@ -2238,9 +2529,10 @@ async function renderCanvasImage(r) {
   if (bgMode === 'custom') {
       // 커스텀: 업로드된 이미지를 명찰 사이즈에 맞춰 채움
       if(customBgUrl){
-        const bg = document.createElement('img');
-        bg.src = customBgUrl;
-        bg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
+        // html2canvas는 object-fit을 지원하지 않아 비율이 다르면 찌그러진다 → 배경 이미지(cover)로 미리보기와 똑같이
+        const bg = document.createElement('div');
+        bg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center;z-index:0;';
+        bg.style.backgroundImage = `url("${customBgUrl}")`;
         wrap.appendChild(bg);
       } else {
         // 업로드 전: 흰 배경
@@ -2408,10 +2700,11 @@ function fontInstalled(n){
 // PDF 생성 전: 폰트를 실제로 내려받고, 고른 폰트에 없는 글자를 찾는다
 //  subst: 고른 폰트엔 없지만 대체 웹폰트(Pretendard·Noto Sans TC)로 일정하게 찍히는 글자
 //  pc:    어떤 지정 폰트에도 없어 PC 기본 폰트로 찍히는 글자 (PC마다 달라짐 → 확인 필요)
+const backText=()=>back.mode==='none'?'':[back.mode==='agenda'?back.title+back.text+back.note:'',qrCfg.ci?qrCfg.ciLabel:'',qrCfg.ld?qrCfg.ldLabel:''].join('');
 async function prepareFontsFor(list){
-  const all=list.map(r=>[r.event,r.first,r.last,r.affil].join(' ')).join(' ')+' '+getEv();
+  const all=list.map(r=>[r.event,r.first,r.last,r.affil].join(' ')).join(' ')+' '+getEv()+' '+backText();
   const fonts=[...new Set([fontCfg.main,elFont('nameFont'),elFont('affilFont'),elFont('evFont'),...FALLBACK_FONTS])];
-  const loads=fonts.flatMap(n=>[[n,nearestWt(n,fontCfg.weight)],[n,500],[n,600]]);
+  const loads=fonts.flatMap(n=>[[n,nearestWt(n,fontCfg.weight)],[n,500],[n,600],[n,nearestWt(n,700)]]);
   await Promise.all(loads.map(([n,w])=>document.fonts.load(`${w} 40px ${qf(n)}`,all).catch(()=>{})));
   await document.fonts.ready;await probeReady;
   glyphCache.clear(); // 폰트를 새로 받았으니 이전 판별 결과는 버린다
@@ -2433,7 +2726,8 @@ async function prepareFontsFor(list){
     const sub=u(notMain.filter(c=>!noFont.includes(c)));
     if(sub.length)subst.push({i,name,bad:sub});
   });
-  return {subst,pc};
+  const bad=[...new Set([...backText()].filter(c=>c.trim()))].filter(c=>!hasGlyph(mainStack(),nearestWt(fontCfg.main,500),c));
+  return {subst,pc,back:bad};
 }
 async function loadLocalFonts(){
   const st=(m,t)=>showSt(m,t,'font-status');
@@ -2506,7 +2800,15 @@ const GUIDE=[
  items:[['A','<b>행사명</b> — 입력하고 <b>적용</b>을 누르세요. 불러온 명단에 행사명 열이 있으면 자동으로 채워져요.'],
   ['B','<b>명찰 사이즈</b> — 가로·세로를 mm로 입력하고 <b>사이즈 수정하기</b>를 누르세요. 인쇄할 명찰 케이스 크기에 맞추면 돼요.']],
  tips:[]},
-{nav:'확인 · PDF 저장',title:'5. 미리보기 확인하고 PDF로 저장',lead:'인쇄 전에 미리보기로 몇 명을 넘겨보며 확인한 뒤, 전체를 한 번에 PDF로 저장하세요.',target:'내보내기',
+{nav:'뒷면 · QR (선택)',title:'5. 뒷면과 QR 넣기',lead:'필요한 행사에서만 켜세요. 켜지 않으면 앞면만 만들어져요.',target:'뒷면 · QR',
+ ill:`<div class="gi-chips"><div class="gi-chip">사용 안 함</div><div class="gi-chip on">행사 순서</div><div class="gi-chip">이미지</div></div>
+  <table class="gi-tbl"><tbody><tr><td>10:00</td><td>등록 및 접수</td></tr><tr><td>10:30</td><td>환영 인사</td></tr><tr><td>11:00</td><td>기조연설</td></tr></tbody></table>`,
+ items:[['A','<b>행사 순서</b> — ‘10:00 등록’처럼 한 줄에 하나씩 적거나 엑셀 표를 붙여넣으세요. 길면 글자가 자동으로 작아져요.'],
+  ['B','<b>이미지</b> — 디자인한 뒷면을 PNG·JPG·PDF로 올려요.'],
+  ['C','<b>행사 안내 QR</b>은 모두 같은 링크, <b>체크인 QR</b>은 명단의 QR 열(참가번호·링크)로 사람마다 다르게 만들어요.'],
+  ['✓','PDF는 앞면 → 뒷면 순서로 나와요. 양면 인쇄할 때 넘기는 방향은 완성 화면에서 알려줘요.']],
+ tips:[['warn','많이 인쇄하기 전에 <b>한 장만 뽑아</b> 앞뒤가 맞는지, QR이 휴대폰으로 찍히는지 확인하세요.']]},
+{nav:'확인 · PDF 저장',title:'6. 미리보기 확인하고 PDF로 저장',lead:'인쇄 전에 미리보기로 몇 명을 넘겨보며 확인한 뒤, 전체를 한 번에 PDF로 저장하세요.',target:'내보내기',
  ill:`<div class="gi-row"><div class="gi-sheet"><div class="gi-page"><div class="gi-mini"></div></div><div class="gi-page"><div class="gi-mini"></div></div><div class="gi-page"><div class="gi-mini"></div></div></div>
   <div class="gi-sheet"><div class="gi-page" style="width:96px;height:68px"><div class="gi-mini"></div><div class="gi-mini"></div></div></div></div>
   <div class="gi-row"><div class="gi-cap">하나씩 출력 — 명찰 크기 페이지</div><div class="gi-cap">A4에 두 개씩 출력</div></div>`,
