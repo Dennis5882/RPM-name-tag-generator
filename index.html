@@ -37,6 +37,53 @@
 <script type="application/json" id="release-data">
 [
  {
+  "version": "1.10.1",
+  "date": "2026-12-18",
+  "time": "02:15",
+  "title": "뒷면·QR·편집 안정성 개선",
+  "notify": false,
+  "headline": "뒷면과 QR, 미리보기 편집을 더 안정적으로 다듬었어요",
+  "sub": "인쇄 전에 놓치기 쉬운 문제 10가지를 고쳤어요",
+  "changes": [
+   {
+    "type": "fix",
+    "text": "명단에 ‘체크인 여부’ 열이 있으면 체크인 QR에 Y·N이 들어가던 문제를 고쳤어요. 이제 ‘참가번호’ 같은 열을 먼저 골라요."
+   },
+   {
+    "type": "fix",
+    "text": "일부 명찰의 뒷면만 내용이 잘릴 때도 PDF를 만들기 전에 몇 번 명찰인지 알려줘요."
+   },
+   {
+    "type": "fix",
+    "text": "명찰 크기를 바꾼 뒤 되돌리기를 하면 로고나 글자가 명찰 밖으로 사라지던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "앞면을 보다가 QR을 켜거나 뒷면 이미지를 올리면, 뒷면 위에서 앞면 글자가 움직이던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "미리보기에서 글자를 모두 지우면 수정 창이 저절로 닫히던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "작은 명찰에서 새 템플릿의 이름이 필요 이상으로 작게 나오던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "행사 순서에 ‘10:00 - 등록’처럼 적으면 시간 뒤에 줄표가 남고, 따옴표로 시작하는 줄에서 따옴표가 사라지거나 줄이 합쳐지던 문제를 고쳤어요."
+   },
+   {
+    "type": "fix",
+    "text": "왼쪽 패널 너비를 바꾸면 템플릿 그림이 칸에 맞지 않던 문제를 고쳤어요."
+   },
+   {
+    "type": "improve",
+    "text": "PDF로 올린 배경과 뒷면이 고른 해상도(300·600 DPI)에 맞춰 더 선명하게 인쇄돼요."
+   }
+  ]
+ },
+ {
   "version": "1.10.0",
   "date": "2026-12-17",
   "time": "22:41",
@@ -1529,14 +1576,18 @@ function resetRows(){dir=DEFAULT_DIR.map(r=>({...r}));ci=0;renderDir();syncRows(
 function delRow(i){if(dir.length<=1)dir=[{first:'',last:'',affil:''}];else dir.splice(i,1);if(ci>=dir.length)ci=dir.length-1;renderDir();syncRows();}
 function selDir(i){ci=i;document.querySelectorAll('#dt-body tr').forEach((tr,j)=>tr.classList.toggle('sel',j===i));render();updNav();}
 // 엑셀 복사 형식(행=줄바꿈, 칸=탭)을 2차원 배열로. 쉼표는 이름의 일부일 수 있으므로 구분자로 쓰지 않는다
-function tsvToAoa(text){
+// typed: 사람이 직접 친 글. 엑셀이 감싼 따옴표만 풀고, 글에 쓴 따옴표는 그대로 둔다
+function tsvToAoa(text,typed){
   // 엑셀은 셀 안에 줄바꿈(Alt+Enter)·탭·따옴표가 있으면 "..."로 감싸고 "는 ""로 적는다
   const t=String(text||'').replace(/\r\n?/g,'\n');
   const rows=[];let row=[],cell='',q=false;
   for(let i=0;i<t.length;i++){
     const c=t[i];
     if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;continue;}
-    if(c==='"'&&cell===''){q=true;continue;}
+    if(c==='"'&&cell===''){
+      const m=typed&&/^"((?:[^"]|"")*)"(?=[\t\n]|$)/.exec(t.slice(i));
+      if(!typed||(m&&/[\t\n]|""/.test(m[1]))){q=true;continue;}
+    }
     if(c==='\t'){row.push(cell);cell='';continue;}
     if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';continue;}
     cell+=c;
@@ -1621,6 +1672,19 @@ const normH=h=>String(h??'').toLowerCase().replace(/[\s_\-.()\[\]:*·/]/g,'');
 
 // 제목 셀 → 필드 종류 추정
 const H_SUF='(영문|국문|한글|eng|kor|english|korean)?$';
+// QR에 넣을 열의 우선순위 (작을수록 먼저, 9는 QR 열이 아님). '체크인 여부'처럼 진행 상태를 적는 열은 제외
+function qrRank(n){
+  if(/여부|상태|시간|일시|일자|날짜|완료|발송|status|time|date|sent|是否|與否|与否|時間|时间|狀態|状态|日期/.test(n))return 9;
+  if(/^qr/.test(n))return 0;
+  if(/^(참가번호|등록번호|접수번호|티켓번호|報到編號|报到编号|報名編號|报名编号)|^ticket(no|number|id|code)?$/.test(n))return 1;
+  return /^(체크인|checkin|報到|报到)(qr|코드|번호|링크|주소|값|id|no|number|code|link|url|碼|码|連結|链接)*$/.test(n)?2:9;
+}
+// 값이 모두 Y/N 같은 표시뿐이면 QR 열로 보지 않는다
+const QR_FLAG=/^(y|n|yes|no|o|x|v|✓|✔|true|false|예|아니오|아니요|완료|미완료|是|否)$/i;
+function pickQr(types,hdrs,body){
+  const c=types.map((x,i)=>x==='qr'?i:-1).filter(i=>i>=0&&!(v=>v.length&&v.every(x=>QR_FLAG.test(x)))(body.map(r=>String(r?.[i]??'').trim()).filter(Boolean)));
+  return c.length?c.reduce((a,b)=>qrRank(normH(hdrs[b]))<qrRank(normH(hdrs[a]))?b:a):-1;
+}
 function classifyHeader(h){
   const n=normH(h);if(!n)return null;
   if(new RegExp('^(성|姓|姓氏|lastname|surname|familyname|last)'+H_SUF).test(n))return 'last';
@@ -1628,7 +1692,7 @@ function classifyHeader(h){
   if(new RegExp('^(이름|名|名字|firstname|givenname|first)'+H_SUF).test(n))return 'first';
   if(/^(소속|所屬|所属)/.test(n)||new RegExp('^(회사|회사명|기관|기관명|단체|단체명|학교|학교명|公司|公司名稱|公司名称|單位|单位|單位名稱|单位名称|服務單位|服务单位|機構|机构|機關|机关|會社|会社|会社名|學校|学校|company|companyname|affiliation|organization|organisation|org|institution)'+H_SUF).test(n))return 'affil';
   if(new RegExp('^(행사|행사명|活動|活动|活動名稱|活动名称|イベント|event|eventname)'+H_SUF).test(n))return 'event';
-  if(/^(qr|체크인|checkin|참가번호|등록번호|접수번호|티켓번호|ticket(no|number|id|code)?$|報到|报到)/.test(n))return 'qr';
+  if(qrRank(n)<9)return 'qr';
   if(/^(구분|참가구분|참석구분|참가자구분|참가유형|참석유형|참가자유형|유형|역할|role|type|category|participanttype|身分|身份|類別|类别|區分|区分)$/.test(n))return 'role';
   return null;
 }
@@ -1670,7 +1734,7 @@ function impDetect(aoa){
     if(full>=0)first=full;
     last=first>=0?'split':-1;
   }else if(first<0&&full>=0)first=full; // 예: Name / Surname → Name이 이름
-  return {hdr:best,map:{first,last,affil:pickCol(types,hdrs,'affil'),event:pickCol(types,hdrs,'event'),qr:pickCol(types,hdrs,'qr'),role:pickCol(types,hdrs,'role')}};
+  return {hdr:best,map:{first,last,affil:pickCol(types,hdrs,'affil'),event:pickCol(types,hdrs,'event'),qr:pickQr(types,hdrs,aoa.slice(best+1)),role:pickCol(types,hdrs,'role')}};
 }
 // "손흥민" → 손/흥민, "남궁민수" → 남궁/민수, "Heung Min Son" → Heung Min/Son, "Son, Heung Min" → Heung Min/Son
 const KR_DOUBLE=['남궁','황보','제갈','사공','선우','서문','독고','동방','어금','망절',
@@ -1987,9 +2051,12 @@ function switchBgType(t){bgT=t;bgI=0;tileSel();initGrid();selBg(0,true);setTpl(B
 const tileSel=()=>document.querySelectorAll('.tp-tile').forEach(el=>{const on=el.dataset.t===bgT;el.classList.toggle('active',on);el.setAttribute('aria-checked',on);});
 // 템플릿 고르기: 실제 명찰을 작게 그려서 보여준다 (옮긴 위치·크기는 반영하지 않은 기본 모습)
 let tiling=false;
+const tileK=()=>Math.max(40,((document.getElementById('tp-grid').clientWidth||360)-4*6)/5-4)/cW;
+// 왼쪽 패널 너비가 바뀌면 그림도 칸에 맞춘다
+if(window.ResizeObserver)new ResizeObserver(()=>{const k=tileK();document.querySelectorAll('.tp-pv').forEach(el=>{el.style.height=cH*k+'px';el.firstElementChild.style.transform=`scale(${k})`;});}).observe(document.getElementById('tp-grid'));
 function renderTiles(){
   const grid=document.getElementById('tp-grid'),ph=getPlaceholders(),keep=bgI;
-  const w=Math.max(40,((grid.clientWidth||360)-4*6)/5-4),k=w/cW;
+  const k=tileK();
   tiling=true;bgI=0;
   try{
     grid.innerHTML=Object.keys(TPL_NAMES).map(t=>`<button type="button" class="tp-tile" role="radio" data-t="${t}" id="bgt-${t}" onclick="switchBgType('${t}')" title="${TPL_NAMES[t]}"><span class="tp-pv" style="height:${cH*k}px"><span style="width:${cW}px;height:${cH}px;transform:scale(${k})"><img alt="" src="${BGS[t].imgs[0]}">${buildCardHTML('MIDAS SQUARE',ph.first,ph.last,ph.affil,cW,cH,t,'STAFF')}</span></span><b>${TPL_NAMES[t]}</b></button>`).join('');
@@ -2084,13 +2151,13 @@ async function handleBgUpload(e){
   const file=e.target.files[0]; if(!file)return;
   try{
     let url;
-    if(file.type==='application/pdf' || /\.pdf$/i.test(file.name)){
+    if(isPdf(file)){
       if(!window.pdfjsLib){toast('PDF 라이브러리 로딩 실패');return;}
-      url=await loadPDFAsImage(file);
+      url=await loadPDFAsImage(file,'bg');
     } else {
       url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
     }
-    customBgUrl=url;
+    customBgUrl=url;if(!isPdf(file))delete pdfSrc.bg;
     document.getElementById('bg-upload-img').src=url;
     document.getElementById('bg-upload-preview').style.display='flex';
     applyCustomBg();
@@ -2139,16 +2206,31 @@ function setCustomTextColor(c){
   render();
 }
 
-async function loadPDFAsImage(file){
+// 올린 PDF의 원본. 명찰 크기나 해상도를 나중에 올리면 PDF를 만들기 전에 더 선명하게 다시 그린다
+const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+const pdfSrc={}; // {bg|back:{file,scale,w,h}}
+const pdfScale=(w,h)=>Math.min(Math.max(2,cWm/25.4*Math.max(300,pdfDpi)/w,cHm/25.4*Math.max(300,pdfDpi)/h),Math.sqrt(4e7/(w*h))); // 명찰을 꽉 채우는 데 필요한 배율 (최대 4천만 화소)
+async function sharpenPdfs(){
+  for(const k of ['bg','back']){
+    const o=pdfSrc[k];if(!o||(k==='bg'?bgMode!=='custom':back.mode!=='image')||pdfScale(o.w,o.h)<=o.scale*1.02)continue;
+    const url=await loadPDFAsImage(o.file,k);
+    if(k==='bg')customBgUrl=url;else back.img=url;
+  }
+}
+async function loadPDFAsImage(file,key){
   const buf=await file.arrayBuffer();
   const pdf=await pdfjsLib.getDocument({data:buf}).promise;
   const page=await pdf.getPage(1);
-  const viewport=page.getViewport({scale:2});
+  const v1=page.getViewport({scale:1}),scale=pdfScale(v1.width,v1.height),viewport=page.getViewport({scale});
   const canvas=document.createElement('canvas');
   canvas.width=viewport.width; canvas.height=viewport.height;
   const ctx=canvas.getContext('2d');
   await page.render({canvasContext:ctx, viewport}).promise;
-  return canvas.toDataURL('image/png');
+  const url=canvas.toDataURL('image/png');
+  if(!url.startsWith('data:image/png'))throw new Error('PDF를 이미지로 바꾸지 못했어요');
+  pdfSrc[key]={file,scale,w:v1.width,h:v1.height};
+  pdf.destroy();
+  return url;
 }
 
 function toggleCustomElement(which,on){
@@ -2261,7 +2343,7 @@ function mW(txt,fam,wt,fs,ls){const m=document.getElementById('M');m.style.cssTe
 function fitFs(txt,s,maxW,max){let fs=max;while(fs>12&&mW(txt,s.fam,s.wt,fs,s.ls)>maxW)fs--;return fs;}
 function calcFs(fn,ln,s,maxW,base){let fs=base;const isLF=nmOrd==='lf';const cmb=isLF?(ln+' '+fn).trim():null;while(fs>12){if(isLF){if(mW(cmb,s.fam,s.wt,fs,s.ls)<=maxW)break;}else{if(mW(fn,s.fam,s.wt,fs,s.ls)<=maxW&&mW(ln,s.fam,s.wt,fs,s.ls)<=maxW)break;}fs--;}return fs;}
 function toggleNameOrder(){nmOrd=nmOrd==='fl'?'lf':'fl';document.getElementById('name-order-btn').classList.toggle('active',nmOrd==='lf');render();toast(nmOrd==='lf'?'성+이름 순서로 변경':'이름+성 순서로 변경');}
-function calcEvFs(txt,max=13,fam=mainStack(),wt=600,maxW=250){const m=document.getElementById('ME');m.style.maxWidth=maxW+'px';m.style.display='block';m.style.webkitLineClamp='unset';m.style.overflow='visible';m.style.fontFamily=fam;m.style.fontWeight=String(wt);m.style.lineHeight='0.95';let fs=max;while(fs>8){m.style.fontSize=fs+'px';m.textContent=txt;if(m.offsetHeight<=fs*0.95*2+2)break;fs-=0.5;}return fs;}
+function calcEvFs(txt,max=13,fam=mainStack(),wt=600,maxW=250){const m=document.getElementById('ME');m.style.maxWidth=maxW+'px';m.style.display='block';m.style.webkitLineClamp='unset';m.style.overflow='visible';m.style.fontFamily=fam;m.style.fontWeight=String(wt);m.style.lineHeight='0.95';m.textContent=txt;let fs=max;while(fs>8){m.style.fontSize=fs+'px';if(m.offsetHeight<=fs*0.95*2+2)break;fs-=0.5;}m.style.fontSize=fs+'px';return fs;} // 부르는 쪽에서 #ME로 줄 수를 재므로 최종 크기를 남긴다
 
 function updNav(){const n=rows.length;document.getElementById('nav-pill').textContent=n?(ci+1)+' / '+n:'- / -';document.getElementById('prev-btn').disabled=ci<=0;document.getElementById('next-btn').disabled=ci>=n-1||n===0;}
 function goNav(d){ci=Math.max(0,Math.min(rows.length-1,ci+d));render();updNav();if(mode==='direct')renderDir();}
@@ -2277,9 +2359,10 @@ document.getElementById('update-modal').addEventListener('click',e=>{if(e.target
 // 뒷면은 전원 공통이고, 체크인 QR만 사람마다 다르다. QR은 항상 뒷면에 들어간다.
 // 시간 | 내용 나누기. 엑셀 표(탭)와 "10:00 등록" 형식을 모두 받는다. 시간이 없는 줄은 내용만
 const TM='(?:(?:오전|오후|am|pm)\\s*)?\\d{1,2}(?::\\d{2}(?::\\d{2})?|시(?:\\s*\\d{1,2}분)?)(?:\\s*(?:am|pm))?';
-const TM_RANGE=new RegExp(`^(${TM}(?:\\s*[-–—~～]\\s*(?:${TM})?)?)(?=\\s|$)\\s*(.*)$`,'i'),TM_ONLY=new RegExp(`^${TM}$`,'i');
+// '10:00 - 등록'의 줄표는 구분 기호로 보고 뺀다. '10:00~'(부터)는 그대로 둔다
+const TM_RANGE=new RegExp(`^(${TM}(?:\\s*[-–—~～]\\s*${TM}|\\s*[~～])?)(?:\\s*[-–—](?=\\s|$)|[-–—]|(?=\\s|$))\\s*(.*)$`,'i'),TM_ONLY=new RegExp(`^${TM}$`,'i');
 function parseAgenda(t){
-  return tsvToAoa(t).map(cells=>{
+  return tsvToAoa(t,true).map(cells=>{
     let c=cells.map(x=>String(x).replace(/\s+/g,' ').trim()).filter(Boolean);
     if(!c.length)return null;
     if(c.length>2&&TM_ONLY.test(c[0])&&TM_ONLY.test(c[1]))c=[c[0]+' – '+c[1],...c.slice(2)]; // 시작 | 종료 | 내용
@@ -2406,18 +2489,18 @@ function setQr(k,on){
   if(k==='ci'){document.querySelector('.dt').classList.toggle('qr',on);renderDir();}
   if(on&&back.mode==='none')setBackMode('agenda');
   if(on)pvSide='back';
-  renderBack();
+  renderBack();edSync();
 }
 function setQrOpt(k,v){qrCfg[k]=v;pvSide='back';renderBack();edSync();}
 async function handleBackUpload(e){
   const file=e.target.files[0];if(!file)return;
   try{
-    const url=file.type==='application/pdf'||/\.pdf$/i.test(file.name)?await loadPDFAsImage(file)
+    const url=isPdf(file)?await loadPDFAsImage(file,'back')
       :await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
     const im=new Image();im.src=url;await im.decode(); // 깨진 파일이면 여기서 걸린다
-    back.img=url;
+    back.img=url;if(!isPdf(file))delete pdfSrc.back;
     document.getElementById('back-img').src=url;document.getElementById('back-img-pv').style.display='flex';
-    pvSide='back';renderBack();toast('뒷면 이미지를 넣었어요');
+    pvSide='back';renderBack();edSync();toast('뒷면 이미지를 넣었어요');
   }catch(err){console.error(err);toast('뒷면 이미지를 읽지 못했어요');}
   finally{e.target.value='';}
 }
@@ -2437,15 +2520,16 @@ function backWarnings(list){
     const dup=[...m.values()].filter(a=>a.length>1&&a.some(i=>list.includes(rows[i])));
     if(dup.length)w.push(`■ 체크인 QR 값이 서로 같은 사람이 있어요\n`+dup.slice(0,5).map(a=>'· '+no(a)).join('\n')+(dup.length>5?`\n· 외 ${dup.length-5}건`:''));
   }
-  const bad=new Set(),dense=new Set();
+  const bad=new Set(),dense=new Set(),kinds=new Map(); // kinds: 행사명과 QR 개수가 같으면 뒷면 배치도 같다
   list.forEach(r=>{
     const q=backQrs(r).filter(x=>x.v),mm=q.length?qrSize(q.length,cW,cH)*cWm/cW:0;
-    q.forEach(x=>{const im=qrImage(x.v);if(!im)bad.add(idx(r));else if(mm/im.n<.33)dense.add(idx(r));});
+    let ok='';q.forEach(x=>{const im=qrImage(x.v);ok+=im?1:0;if(!im)bad.add(idx(r));else if(mm/im.n<.33)dense.add(idx(r));});
+    const key=JSON.stringify([r.event||'',ok]);if(kinds.has(key))kinds.get(key).push(r);else kinds.set(key,[r]);
   });
   if(bad.size)w.push(`■ 내용이 너무 길어 QR을 만들 수 없는 명찰 ${bad.size}장\n· ${no([...bad])}`);
   if(dense.size)w.push(`■ QR이 촘촘해서 잘 안 찍힐 수 있는 명찰 ${dense.size}장 (링크를 짧게 하면 좋아져요)\n· ${no([...dense])}`);
-  buildBackHTML(list[0],cW,cH);
-  if(back.overflow)w.push('■ 뒷면 내용이 많아 아래쪽이 잘려요. 줄 수를 줄여 주세요.');
+  const cut=[];kinds.forEach(a=>{buildBackHTML(a[0],cW,cH);if(back.overflow)cut.push(...a);});
+  if(cut.length)w.push('■ 뒷면 내용이 많아 아래쪽이 잘려요. 줄 수를 줄여 주세요.'+(cut.length<list.length?`\n· ${no(cut.map(idx).sort((a,b)=>a-b))}`:''));
   return w;
 }
 async function renderBackImage(r){
@@ -2502,6 +2586,7 @@ async function confirmExport(){
     if(warns.length&&!confirm(`생성 전 검사에서 확인할 내용이 있어요.\n\n${warns.join('\n\n')}\n\n그래도 PDF를 만들까요?`))return;
     btn.textContent='생성 중...';
     const t0=performance.now();
+    await sharpenPdfs();
     const res=await exportPDF(pmode==='all',playout);
     showResult({...res,sec:(performance.now()-t0)/1000,missing:missing.length,backBad:backBad.length,subst,noName:noName.length,list});
   }catch(e){
@@ -3039,7 +3124,7 @@ function edApply(e,k){
     else document.getElementById(e.el).value=e[k];
     if(mode==='direct')renderDir();
     syncRows();
-  }else{const s=JSON.parse(e[k]);posBy=s.pos;bsCtrl=s.bs;Object.assign(krCtrl,s.kr);initKrControls();render();}
+  }else{const s=JSON.parse(e[k]);posBy=s.pos;bsCtrl=s.bs;Object.assign(krCtrl,s.kr);initKrControls();render();edClamp();} // 그사이 명찰 크기가 바뀌었을 수 있다
   return true;
 }
 function edHist(redo){
@@ -3066,17 +3151,20 @@ function edRect(k){
   });
   return o&&o.right-o.left>1?{x:o.left-c.left,y:o.top-c.top,w:o.right-o.left,h:o.bottom-o.top}:null;
 }
+// 선택한 요소에 조작 테두리를 붙인다. Moveable은 대상을 늦게 바꾸므로 edMv.target을 읽지 않고 따로 기억한다
+let edTgt=null;
+function edAim(){const b=edSel&&edBox(edSel),t=b&&b.style.display!=='none'?b:null;if(t===edTgt)return false;edTgt=t;edMv.target=t;return true;}
 const edOn=()=>pvSide==='front'&&!(bgMode==='custom'&&!customBgUrl);
 function edSync(){
   const on=edOn();
   for(const k in ED){
     const b=edBox(k),r=on?edRect(k):null;
     b.style.display=r?'':'none';
-    if(!r){if(edSel===k&&!edDrag)edSelect(null);continue;}
+    if(!r){if(edSel===k&&!edDrag&&!(on&&edPop&&edPop.k===k))edSelect(null);continue;} // 글자를 고치는 중에 잠시 비운 것이면 창을 닫지 않는다
     if(edDrag&&edDrag.k===k&&!edDrag.size)continue; // 끄는 동안 위치는 Moveable을 따른다
     Object.assign(b.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
   }
-  if(edMv&&edSel)edMv.updateRect();
+  if(edMv&&edSel&&!edAim())edMv.updateRect();
   edBar();
 }
 function edBar(){
@@ -3125,7 +3213,7 @@ function edSelect(k){
   edMake();
   if(edMv){
     if(k)Object.assign(edMv,{bounds:{left:ED_PAD,top:ED_PAD,right:cW-ED_PAD,bottom:cH-ED_PAD},verticalGuidelines:[24,cW/2,cW-24],horizontalGuidelines:[24,cH/2,cH-24],elementGuidelines:Object.keys(ED).filter(j=>j!==k&&edBox(j).style.display!=='none').map(edBox)});
-    edMv.target=k?edBox(k):null;
+    edAim();
   }
   edBar();
 }
@@ -3182,6 +3270,7 @@ function edClosePop(keep){
   const el=document.getElementById('ed-pop');el.style.display='none';el.innerHTML='';
   const now=()=>p.row?Object.fromEntries(Object.keys(p.before).map(f=>[f,p.row[f]||''])):document.getElementById(p.el).value;
   const e=p.row?{row:p.row,a:p.before,b:now()}:{el:p.el,a:p.before,b:now()};
+  if(keep&&edSel===p.k&&edBox(p.k).style.display==='none')edSelect(null); // 비운 채로 끝냈으면 선택도 푼다
   if(JSON.stringify(e.a)===JSON.stringify(e.b))return;
   if(keep)edPush({...e,t:Date.now()});
   else{const c=ci;edApply(e,'a');ci=c;render();}
