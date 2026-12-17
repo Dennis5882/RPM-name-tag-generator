@@ -37,9 +37,40 @@
 <script type="application/json" id="release-data">
 [
  {
+  "version": "1.10.0",
+  "date": "2026-12-17",
+  "time": "22:41",
+  "title": "새 명찰 디자인 6종과 역할 구분",
+  "notify": true,
+  "headline": "명찰 디자인 6종이 새로 나왔어요",
+  "sub": "연사·스태프·VIP를 색으로 구분하는 명찰도 만들 수 있어요",
+  "changes": [
+   {
+    "type": "new",
+    "text": "새 템플릿 6종: 컬러 헤더, 세로 띠, 얇은 테두리, 그라데이션, 기하학, 역할 구분. 색상은 6가지씩 고를 수 있어요."
+   },
+   {
+    "type": "new",
+    "text": "‘역할 구분’ 템플릿: 명단의 ‘구분’ 칸에 연사, 스태프, VIP처럼 적으면 사람마다 아래 띠의 문구와 색이 바뀌어요. 색은 직접 바꿀 수도 있어요."
+   },
+   {
+    "type": "new",
+    "text": "엑셀·구글 시트·붙여넣기에서 ‘구분’(역할·참가유형) 열을 자동으로 찾아 가져와요."
+   },
+   {
+    "type": "improve",
+    "text": "템플릿을 A~G 글자 대신 실제 명찰 모양을 보고 고를 수 있어요."
+   },
+   {
+    "type": "improve",
+    "text": "새 템플릿은 명찰 사이즈를 바꾸면 글자와 여백도 함께 맞춰져요. 명함 크기처럼 작은 명찰에도 쓸 수 있어요."
+   }
+  ]
+ },
+ {
   "version": "1.9.0",
   "date": "2026-12-17",
-  "time": "15:00",
+  "time": "22:41",
   "title": "미리보기에서 바로 편집",
   "notify": true,
   "headline": "명찰 위에서 바로 옮기고 고칠 수 있어요",
@@ -534,7 +565,6 @@ body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--t1);mi
 .sb-resizer::after{content:'';position:absolute;left:0;top:0;width:3px;height:100%;background:transparent;transition:background .15s;}
 .sb-resizer:hover::after,.sb-resizer:focus-visible::after,.sb-resizer.drag::after{background:var(--pr);}
 body.sb-dragging{cursor:col-resize;user-select:none;}
-.bg-tab{white-space:nowrap;}
 .sidebar{background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;overflow-y:auto;}
 .sidebar::-webkit-scrollbar{width:4px;}.sidebar::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px;}
 .s-hdr{padding:18px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-shrink:0;}
@@ -561,7 +591,7 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 .cn-val{text-align:center;color:var(--t3);font-size:10px;font-weight:700;padding:8px 4px;}
 .ci{width:100%;border:none;outline:none;padding:8px;font-size:11px;font-family:'Pretendard',sans-serif;color:var(--t1);background:transparent;}
 .ci:focus{background:#EFF6FF;}
-.dt .cq{display:none;}.dt.qr .cq{display:table-cell;}
+.dt .cq,.dt .crl{display:none;}.dt.qr .cq,.dt.role .crl{display:table-cell;}
 .mode-tabs.three{grid-template-columns:repeat(3,1fr);}
 .bk-inp{width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:var(--r8);font-size:12px;line-height:1.5;font-family:'Pretendard',sans-serif;color:var(--t1);background:var(--sf);outline:none;resize:vertical;}
 .bk-inp:focus{border-color:var(--pr);}.bk-inp::placeholder{color:var(--t4);}
@@ -778,9 +808,17 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 .ev-inp:focus{border-color:var(--pr);}.ev-inp::placeholder{color:var(--t4);}
 .btn-ap{padding:0 14px;height:38px;border:1.5px solid var(--bd);border-radius:var(--r8);background:var(--sf);color:var(--pr);font-size:13px;font-weight:700;font-family:'Pretendard',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap;}
 .btn-ap:hover{border-color:var(--pr);background:var(--prw);}
-.bg-tabs{display:flex;gap:4px;}
-.bg-tab{flex:1;padding:7px 0;border:1.5px solid var(--bd);border-radius:var(--r8);background:var(--sf2);color:var(--t3);font-size:12px;font-weight:700;font-family:'Pretendard',sans-serif;cursor:pointer;text-align:center;transition:all .15s;}
-.bg-tab:hover,.bg-tab.active{border-color:var(--pr);background:var(--prw);color:var(--pr);}
+.tp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;}
+.tp-tile{padding:0;border:none;background:none;cursor:pointer;min-width:0;font:600 10.5px/1.3 'Pretendard',sans-serif;color:var(--t2);text-align:center;}
+.tp-tile b{display:block;margin-top:4px;font-weight:600;word-break:keep-all;}
+.tp-pv{display:block;position:relative;overflow:hidden;border:2px solid var(--bd);transition:border-color .15s;}
+.tp-pv>span{position:absolute;left:0;top:0;transform-origin:0 0;text-align:left;overflow:hidden;pointer-events:none;}
+.tp-pv>span>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;}
+.tp-tile:hover .tp-pv{border-color:var(--pr);}.tp-tile.active .tp-pv{border-color:var(--pr);box-shadow:0 0 0 2px var(--prw);}.tp-tile.active b{color:var(--pr);}
+.tp-lbl{font-size:11px;font-weight:700;color:var(--t3);margin:14px 0 6px;}
+.role-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--t1);}
+.role-row>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.role-row small{color:var(--t3);font-weight:500;}
+.role-cols{display:flex;gap:4px;flex:none;}.role-c{width:18px;height:18px;border-radius:50%;border:2px solid #fff;padding:0;cursor:pointer;}.role-c.active{box-shadow:0 0 0 2px var(--t1);}
 .bg-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;}
 /* 상위 모드 탭 (템플릿/커스텀, 외국어/국문 공용) */
 .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
@@ -917,6 +955,7 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 .ed-box:hover,.ed-box:focus-visible{box-shadow:0 0 0 1px #fff,0 0 0 2.5px var(--pr);}
 .ed-box.sel{box-shadow:none;}
 #ed-stage .moveable-control-box{--moveable-color:var(--pr);z-index:5;}
+#ed-stage .moveable-line{pointer-events:none;} /* 테두리 선이 아래 글자의 클릭을 가로채지 않게 */
 #ed-stage .moveable-control{width:12px;height:12px;margin-top:-6px;margin-left:-6px;}
 #ed-pop{position:absolute;z-index:10;width:250px;padding:12px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r12);box-shadow:0 8px 28px rgba(0,0,0,.18);}
 .ed-pop-f{display:flex;gap:8px;}.ed-pop-f label{flex:1;min-width:0;font-size:11px;font-weight:600;color:var(--t3);}
@@ -1039,7 +1078,7 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 <path d="M8.42329 14.25H6.125V11.9517L12.319 5.75771C12.4205 5.65617 12.5583 5.59912 12.7019 5.59912C12.8455 5.59912 12.9833 5.65617 13.0849 5.75771L14.6173 7.29009C14.7188 7.39167 14.7758 7.52942 14.7758 7.67305C14.7758 7.81668 14.7188 7.95443 14.6173 8.05601L8.42329 14.25ZM6.125 15.3333H15.875V16.4166H6.125V15.3333Z" fill="currentColor"/>
 </svg></div><div class="mode-label">직접 입력</div></div><div class="mode-card" id="mode-sheet" onclick="switchMode('sheet')"><div class="mode-icon"><svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M9.9167 7.75V8.83333H7.2083V14.7917H13.1667V12.0833H14.25V15.3333C14.25 15.477 14.1929 15.6148 14.0914 15.7164C13.9898 15.8179 13.852 15.875 13.7083 15.875H6.6667C6.523 15.875 6.3852 15.8179 6.2837 15.7164C6.1821 15.6148 6.125 15.477 6.125 15.3333V8.29167C6.125 8.14801 6.1821 8.01023 6.2837 7.90865C6.3852 7.80707 6.523 7.75 6.6667 7.75H9.9167ZM15.875 6.125V10.4583H14.7917V7.97371L10.5705 12.1955L9.8045 11.4295L14.0252 7.20833H11.5417V6.125H15.875Z" fill="currentColor"/>
-</svg></div><div class="mode-label">구글 시트</div></div><div class="mode-card" id="mode-file" onclick="switchMode('file')"><div class="mode-icon"><svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg></div><div class="mode-label">파일 업로드</div></div></div><div id="panel-direct"><div class="dt-wrap"><table class="dt"><thead><tr><th class="cn">#</th><th>이름</th><th>성</th><th>소속</th><th class="cq">QR</th><th class="cx"></th></tr></thead><tbody id="dt-body"></tbody></table></div><div class="row-btns"><button class="add-row" onclick="addRow()">+ 행 추가</button><button class="reset-row" onclick="resetRows()">초기화</button></div></div><div id="panel-sheet" style="display:none"><div class="sh-row"><input class="sh-inp" id="sheet-url" type="text" placeholder="구글 시트 공유 링크 붙여넣기" onkeydown="if(event.key==='Enter')loadSheet()"><button class="imp-btn" onclick="loadSheet()">불러오기</button></div><div class="imp-hint">시트 공유 설정을 <b>‘링크가 있는 모든 사용자 · 뷰어’</b>로 바꿔주세요. 원하는 탭을 연 상태에서 링크를 복사하면 그 탭을 불러옵니다.</div><div id="sheet-status" class="sh-st"></div></div><div id="panel-file" style="display:none"><label class="drop-zone" id="drop-zone"><input type="file" id="imp-file" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none" onchange="handleImpFile(this.files[0]);this.value=''"><svg width="26" height="26" viewBox="0 0 22 22" fill="none"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg><div class="dz-t">엑셀·CSV 파일을 끌어다 놓거나 클릭</div><div class="dz-s">.xlsx · .xls · .csv</div><div class="dz-s">아웃룩 메일의 첨부파일도 바로 끌어다 놓을 수 있어요</div></label><button class="imp-tpl" onclick="downloadTemplate()">양식 파일 받기 (성 · 이름 · 소속)</button><div id="file-status" class="sh-st"></div><div class="paste-or">또는 엑셀에서 복사해서 붙여넣기</div><div class="paste-lbl">회사 보안 때문에 파일이 안 올라가면 <kbd>Ctrl</kbd>+<kbd>C</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd></div><textarea class="paste-box" id="paste-box" rows="3" placeholder="엑셀에서 제목 행(성·이름·소속)을 포함해 표를 드래그해 복사한 뒤, 여기를 클릭하고 붙여넣으세요"></textarea></div><div id="imp-box" class="imp-box" style="display:none"></div></div>
+</svg></div><div class="mode-label">구글 시트</div></div><div class="mode-card" id="mode-file" onclick="switchMode('file')"><div class="mode-icon"><svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg></div><div class="mode-label">파일 업로드</div></div></div><div id="panel-direct"><div class="dt-wrap"><table class="dt"><thead><tr><th class="cn">#</th><th>이름</th><th>성</th><th>소속</th><th class="crl">구분</th><th class="cq">QR</th><th class="cx"></th></tr></thead><tbody id="dt-body"></tbody></table></div><div class="row-btns"><button class="add-row" onclick="addRow()">+ 행 추가</button><button class="reset-row" onclick="resetRows()">초기화</button></div></div><div id="panel-sheet" style="display:none"><div class="sh-row"><input class="sh-inp" id="sheet-url" type="text" placeholder="구글 시트 공유 링크 붙여넣기" onkeydown="if(event.key==='Enter')loadSheet()"><button class="imp-btn" onclick="loadSheet()">불러오기</button></div><div class="imp-hint">시트 공유 설정을 <b>‘링크가 있는 모든 사용자 · 뷰어’</b>로 바꿔주세요. 원하는 탭을 연 상태에서 링크를 복사하면 그 탭을 불러옵니다.</div><div id="sheet-status" class="sh-st"></div></div><div id="panel-file" style="display:none"><label class="drop-zone" id="drop-zone"><input type="file" id="imp-file" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none" onchange="handleImpFile(this.files[0]);this.value=''"><svg width="26" height="26" viewBox="0 0 22 22" fill="none"><path d="M10.46 14.5V8.07L8.06 10.47L7.29 9.7L11 5.99L14.71 9.7L13.94 10.47L11.54 8.07V14.5H10.46ZM6.125 15.33H15.875V16.42H6.125V15.33Z" fill="currentColor"/></svg><div class="dz-t">엑셀·CSV 파일을 끌어다 놓거나 클릭</div><div class="dz-s">.xlsx · .xls · .csv</div><div class="dz-s">아웃룩 메일의 첨부파일도 바로 끌어다 놓을 수 있어요</div></label><button class="imp-tpl" onclick="downloadTemplate()">양식 파일 받기 (성 · 이름 · 소속)</button><div id="file-status" class="sh-st"></div><div class="paste-or">또는 엑셀에서 복사해서 붙여넣기</div><div class="paste-lbl">회사 보안 때문에 파일이 안 올라가면 <kbd>Ctrl</kbd>+<kbd>C</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd></div><textarea class="paste-box" id="paste-box" rows="3" placeholder="엑셀에서 제목 행(성·이름·소속)을 포함해 표를 드래그해 복사한 뒤, 여기를 클릭하고 붙여넣으세요"></textarea></div><div id="imp-box" class="imp-box" style="display:none"></div></div>
   <div class="sec"><div class="sec-lbl">표기 방식</div>
     <div class="mode-tabs"><button class="mode-tab active" id="ns-foreign" onclick="switchNameStyle('foreign')">기본</button><button class="mode-tab" id="ns-kr" onclick="switchNameStyle('kr')">상세</button></div>
     <div id="ns-panel-foreign" class="panel-collapse open"><div class="panel-inner"><div class="ft-hint" style="margin-bottom:8px">이름·성을 두 줄로 크게, 글자 크기는 명찰 폭에 맞춰 자동이에요. 위치와 크기는 미리보기에서 바로 바꿀 수 있어요.</div><button class="name-order-btn" id="name-order-btn" onclick="toggleNameOrder()">이름 배치 변경</button></div></div>
@@ -1050,8 +1089,13 @@ body.sb-dragging{cursor:col-resize;user-select:none;}
 <div class="sec"><div class="sec-lbl">배경 선택</div>
     <div class="mode-tabs"><button class="mode-tab active" id="bgm-template" onclick="switchBgMode('template')">템플릿</button><button class="mode-tab" id="bgm-custom" onclick="switchBgMode('custom')">직접 업로드</button></div>
     <div id="bg-panel-template" class="panel-collapse open"><div class="panel-inner">
-      <div class="bg-tabs" style="margin-bottom:8px;"><button class="bg-tab active" id="bgt-A" onclick="switchBgType('A')">A</button><button class="bg-tab" id="bgt-B" onclick="switchBgType('B')">B</button><button class="bg-tab" id="bgt-C" onclick="switchBgType('C')">C</button><button class="bg-tab" id="bgt-D" onclick="switchBgType('D')">D</button><button class="bg-tab" id="bgt-E" onclick="switchBgType('E')">E</button><button class="bg-tab" id="bgt-F" onclick="switchBgType('F')">F</button><button class="bg-tab" id="bgt-G" onclick="switchBgType('G')">G(임시)</button></div>
+      <div class="tp-grid" id="tp-grid" role="radiogroup" aria-label="템플릿"></div><div class="tp-lbl" id="col-lbl">색상</div>
       <div class="bg-grid" id="bg-grid"></div>
+      <div id="role-box" style="display:none">
+        <label class="bk-lbl" for="role-def">구분이 비어 있는 명찰의 문구</label><input class="bk-inp" id="role-def" value="GUEST" placeholder="비워 두면 색 띠만 나와요" oninput="syncRows()">
+        <div id="role-list"></div>
+        <div class="ft-hint" style="margin-top:8px">명단 표의 ‘구분’ 칸에 연사, 스태프, VIP처럼 적으면 사람마다 문구와 색이 바뀌어요. 엑셀의 ‘구분’ 열도 자동으로 가져와요.</div>
+      </div>
     </div></div>
     <div id="bg-panel-custom" class="panel-collapse"><div class="panel-inner">
       <div class="bg-upload-row">
@@ -1303,6 +1347,42 @@ const BGG = [
 
 const BGE = buildEBgs(420);
 
+// ── H~M: 크기에 맞춰 함께 커지고 작아지는 템플릿 ──
+const TPL_NAMES={A:'네온 액자',B:'단색',C:'그라데이션 반반',D:'단색 반반',E:'줄무늬',F:'흰 카드',G:'온사이트',H:'컬러 헤더',I:'세로 띠',J:'얇은 테두리',K:'그라데이션',L:'기하학',M:'역할 구분'};
+const N_COL=['#1986ff','#00bf90','#7d56ff','#ffcc25','#f02864','#ff6e41'];
+const N_DARK=['#0b3b8c','#00564a','#32148f','#8a5a00','#7d0a3a','#97280c'];
+const N_SUB=['#6fd3ff','#b6f26b','#ff8ad8','#ff8a3d','#ff9a5a','#ffd15c'];
+// 기본 글자 크기에 곱하는 값 (템플릿마다 어울리는 크기가 다르다)
+const N_K={H:{name:1.1,affil:1.23,ev:1.65},I:{name:1.05,affil:1.23,ev:1.3},J:{name:1,affil:1.15,ev:1},K:{name:1.14,affil:1.23,ev:1},L:{name:1.12,affil:1.23,ev:1},M:{name:1.14,affil:1.3,ev:1}};
+const nInk=i=>i===3?'#191F28':'#fff';
+function nGeo(W,H){
+  const S=Math.max(.6,Math.min(2,W/298,H/300)),cols=Math.max(4,Math.round(W/(H*.1775)));
+  return {S,head:Math.round(H*.314),bar:Math.round(6*S),side:Math.round(62*S),cols,u:W/cols,role:Math.round(H*.214)};
+}
+function buildNewBgs(W,H){
+  const g=nGeo(W,H),uri=b=>'data:image/svg+xml;base64,'+btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${b}</svg>`);
+  const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`,white=r(0,0,W,H,'#fff'),each=f=>N_COL.map((c,i)=>uri(f(c,N_DARK[i],N_SUB[i])));
+  const a=Math.round(13*g.S)+.5,b=Math.round(18*g.S)+.5;
+  const tiles=(c,d,l)=>{
+    const u=g.u,cs=[c,d,l],kind='qcsrhrqc';let o='';
+    for(let y=0;y<2;y++)for(let x=0;x<g.cols;x++){
+      const n=x%4+y*4,X=x*u,Y=y*u,f=cs[n%3],k=kind[n];
+      o+=r(X,Y,u+.5,u+.5,cs[(n+1)%3]);
+      o+=k==='q'?`<path d="M${X} ${Y}h${u}a${u} ${u} 0 0 1 -${u} ${u}z" fill="${f}"/>`:k==='r'?`<path d="M${X+u} ${Y+u}h-${u}a${u} ${u} 0 0 1 ${u} -${u}z" fill="${f}"/>`
+        :k==='c'?`<circle cx="${X+u/2}" cy="${Y+u/2}" r="${u/2}" fill="${f}"/>`:k==='h'?`<path d="M${X} ${Y+u}a${u/2} ${u/2} 0 0 1 ${u} 0z" fill="${f}"/>`:`<path d="M${X} ${Y}h${u}l-${u} ${u}z" fill="${f}"/>`;
+    }
+    return o;
+  };
+  const rad=(id,c)=>`<radialGradient id="${id}"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`,R=Math.max(W,H);
+  return {
+    H:{imgs:each((c,d)=>white+r(0,0,W,g.head,c)+r(0,g.head,W,g.bar,d))},
+    I:{imgs:each(c=>white+r(0,0,g.side,H,c))},
+    J:{imgs:each((c,d)=>white+`<rect x="${a}" y="${a}" width="${W-2*a}" height="${H-2*a}" fill="none" stroke="${d}"/><rect x="${b}" y="${b}" width="${W-2*b}" height="${H-2*b}" fill="none" stroke="${c}" stroke-width="${Math.max(2,3*g.S)}"/>`)},
+    K:{imgs:each((c,d,l)=>`<defs><linearGradient id="a" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>${rad('b',l)}${rad('c',c)}</defs>`+r(0,0,W,H,'url(#a)')+`<circle cx="${W*.88}" cy="${H*.167}" r="${R*.5}" fill="url(#b)"/><circle cx="${W*.07}" cy="${H*.714}" r="${R*.357}" fill="url(#c)" opacity=".7"/>`)},
+    L:{imgs:each((c,d,l)=>white+tiles(c,d,l))},
+    M:{imgs:N_COL.map(()=>uri(white)),thumbs:each(c=>white+r(0,H-g.role,W,g.role,c))}, // 띠 색은 사람마다 달라 명찰 쪽에서 그린다
+  };
+}
 const BGS={
   A:{imgs:BGA,tpl:'A'},
   B:{imgs:BGB,tpl:'B'},
@@ -1312,6 +1392,8 @@ const BGS={
   F:{imgs:BGF,tpl:'F'},
   G:{imgs:BGG,tpl:'G'},
 };
+function setNewBgs(W,H){const n=buildNewBgs(W,H);for(const t in n)BGS[t]={...n[t],tpl:t};}
+setNewBgs(298,420);
 let rows=[],dir=[{first:'',last:'',affil:''}];
 let ci=0,mode='direct',bgT='A',bgI=0,tpl='A',pmode='cur',nmOrd='fl',playout='single';
 // 뒷면·QR 상태. back.mode: none | agenda | image
@@ -1325,7 +1407,7 @@ let nameStyle='foreign';
 const KR_FS_DEFAULTS={nameFs:70, affilFs:15, evFs:13}; // 상세 표기 글자 크기
 const BS_DEFAULTS={nameFs:42, affilFs:13, evFs:13};    // 기본 표기 글자 크기 (이름은 폭에 맞춰 자동 축소)
 // 요소 위치: 템플릿 기본 자리에서 옮긴 거리(px, +면 오른쪽·아래). 자리가 템플릿마다 달라 따로 기억한다
-const POS_DEFAULTS={nameX:0,nameY:0,affilX:0,affilY:0,evX:0,evY:0,logoX:0,logoY:0,logoH:13};
+const POS_DEFAULTS={nameX:0,nameY:0,affilX:0,affilY:0,evX:0,evY:0,logoX:0,logoY:0,logoH:13,roleX:0,roleY:0,roleFs:40};
 let posBy={},bsCtrl={...BS_DEFAULTS};
 const curPos=()=>posBy[tpl]||(posBy[tpl]={...POS_DEFAULTS});
 const KR_DEFAULTS={...KR_FS_DEFAULTS, nameY:0, affilY:0, evY:0};
@@ -1336,12 +1418,12 @@ let cW=298,cH=420,cWm=105,cHm=148;
 async function init(){
   LOGO=LOGO_URI;
   ensureFontCss(fontCfg.main);FALLBACK_FONTS.forEach(ensureFontCss);fillFontSelects();
-  if(document.fonts)document.fonts.addEventListener('loadingdone',()=>render());
+  if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{render();clearTimeout(init.t);init.t=setTimeout(renderTiles,150);});
   initVersionUI();
   renderDir(); syncRows(); initGrid(); selBg(0,true); setTpl('A');
   document.getElementById('ev-inp').value='MIDAS SQUARE 1991';
   applyEv(true); render(); updNav();
-  initKrControls();
+  initKrControls();renderTiles();
   showUpdateModal();
 }
 
@@ -1410,9 +1492,9 @@ function renderDir(){
     tr.addEventListener('click',()=>selDir(i));
     const td0=document.createElement('td'),dv=document.createElement('div');
     dv.className='cn-val';dv.textContent=i+1;td0.appendChild(dv);tr.appendChild(td0);
-    [['first',phMap.first],['last',phMap.last],['affil',phMap.affil],['qr','번호·링크']].forEach(([k,ph])=>{
+    [['first',phMap.first],['last',phMap.last],['affil',phMap.affil],['role','STAFF'],['qr','번호·링크']].forEach(([k,ph])=>{
       const td=document.createElement('td'),inp=document.createElement('input');
-      if(k==='qr')td.className='cq';
+      if(k==='qr')td.className='cq';else if(k==='role')td.className='crl';
       inp.className='ci';inp.placeholder=(!r.first&&!r.last&&!r.affil)?ph:'';inp.value=r[k]||'';
       inp.addEventListener('focus',()=>selDir(i));
       inp.addEventListener('input',e=>{dir[i][k]=e.target.value;syncRows();});
@@ -1490,7 +1572,7 @@ function doPaste(txt,sr,sf){
     const others=dir.some((r,i)=>r&&(i<sr||i>=sr+recs.length)&&(r.first||r.last||r.affil));
     const ownEv=evs.length>1||(evs.length===1&&others&&evs[0]!==getEv());
     recs.forEach((r,k)=>{
-      const row={first:r.first,last:r.last,affil:r.affil};if(r.qr)row.qr=r.qr;
+      const row={first:r.first,last:r.last,affil:r.affil};if(r.qr)row.qr=r.qr;if(r.role)row.role=r.role;
       if(ownEv&&r.event)row.event=r.event;
       dir[sr+k]=row;
     });
@@ -1498,6 +1580,7 @@ function doPaste(txt,sr,sf){
     msg=`제목 행을 인식해 ${recs.length}명을 넣었어요 (성·이름·소속 자동 맞춤)`+qrFound(recs)+(ownEv&&evs.length===1?` · 행사명 "${evs[0]}"은 붙여넣은 사람에게만 적용`:'')+autoNameStyle(recs);
   }else{
     let fields=['first','last','affil'],split=false;
+    if(roleOn())fields.push('role'); // 구분 칸이 보일 때만
     if(qrCfg.ci)fields.push('qr'); // QR 칸이 보일 때만
     const sc=Math.max(0,fields.indexOf(sf));
     if(sc===0&&maxLen(aoa)>=2){ // 첫 칸부터 여러 열을 붙여넣으면 내용으로 성·이름 순서를 추정
@@ -1527,7 +1610,7 @@ function autoNameStyle(recs){
   switchNameStyle(want);
   return want==='kr'?' · 상세(한 줄) 표기로 전환':' · 기본 표기로 전환';
 }
-function syncRows(){const ev=getEv();rows=dir.map(r=>({event:r.event||ev,first:r.first||'',last:r.last||'',affil:r.affil||'',qr:String(r.qr||'').trim()}));if(ci>=rows.length)ci=Math.max(0,rows.length-1);render();updNav();}
+function syncRows(){const ev=getEv();rows=dir.map(r=>({event:r.event||ev,first:r.first||'',last:r.last||'',affil:r.affil||'',role:String(r.role||'').trim(),qr:String(r.qr||'').trim()}));if(ci>=rows.length)ci=Math.max(0,rows.length-1);roleUI();render();updNav();}
 
 // ── 참석자 명단 가져오기 (구글 시트 링크 / 엑셀·CSV 파일) ──
 // 불러온 데이터는 열 매핑을 거쳐 '직접 입력' 표(dir)로 들어가므로, 넣은 뒤에도 표에서 바로 수정할 수 있다.
@@ -1546,6 +1629,7 @@ function classifyHeader(h){
   if(/^(소속|所屬|所属)/.test(n)||new RegExp('^(회사|회사명|기관|기관명|단체|단체명|학교|학교명|公司|公司名稱|公司名称|單位|单位|單位名稱|单位名称|服務單位|服务单位|機構|机构|機關|机关|會社|会社|会社名|學校|学校|company|companyname|affiliation|organization|organisation|org|institution)'+H_SUF).test(n))return 'affil';
   if(new RegExp('^(행사|행사명|活動|活动|活動名稱|活动名称|イベント|event|eventname)'+H_SUF).test(n))return 'event';
   if(/^(qr|체크인|checkin|참가번호|등록번호|접수번호|티켓번호|ticket(no|number|id|code)?$|報到|报到)/.test(n))return 'qr';
+  if(/^(구분|참가구분|참석구분|참가자구분|참가유형|참석유형|참가자유형|유형|역할|role|type|category|participanttype|身分|身份|類別|类别|區分|区分)$/.test(n))return 'role';
   return null;
 }
 // 같은 종류의 열이 여러 개면(예: 이름(국문)/이름(영문)) 현재 표기 방식에 맞는 쪽을 고른다
@@ -1586,7 +1670,7 @@ function impDetect(aoa){
     if(full>=0)first=full;
     last=first>=0?'split':-1;
   }else if(first<0&&full>=0)first=full; // 예: Name / Surname → Name이 이름
-  return {hdr:best,map:{first,last,affil:pickCol(types,hdrs,'affil'),event:pickCol(types,hdrs,'event'),qr:pickCol(types,hdrs,'qr')}};
+  return {hdr:best,map:{first,last,affil:pickCol(types,hdrs,'affil'),event:pickCol(types,hdrs,'event'),qr:pickCol(types,hdrs,'qr'),role:pickCol(types,hdrs,'role')}};
 }
 // "손흥민" → 손/흥민, "남궁민수" → 남궁/민수, "Heung Min Son" → Heung Min/Son, "Son, Heung Min" → Heung Min/Son
 const KR_DOUBLE=['남궁','황보','제갈','사공','선우','서문','독고','동방','어금','망절',
@@ -1614,7 +1698,7 @@ function impBuild(o=imp){
     if(map.last==='split'){const s=splitName(first);first=s.first;last=s.last;}
     const affil=g(row,map.affil),event=g(row,map.event);
     if(!first&&!last&&!affil)continue;
-    out.push({first,last,affil,event,qr:g(row,map.qr),line:r0+r+1});
+    out.push({first,last,affil,event,qr:g(row,map.qr),role:g(row,map.role),line:r0+r+1});
   }
   return out;
 }
@@ -1695,6 +1779,7 @@ function impRender(){
       <label>성</label><select class="imp-sel" onchange="impSetMap('last',this.value)">${lastOpts}</select>
       <label>소속</label><select class="imp-sel" onchange="impSetMap('affil',this.value)">${colOpts(map.affil)}</select>
       <label>행사명</label><select class="imp-sel" onchange="impSetMap('event',this.value)">${colOpts(map.event)}</select>
+      <label>구분</label><select class="imp-sel" onchange="impSetMap('role',this.value)">${colOpts(map.role??-1)}</select>
       <label>체크인 QR</label><select class="imp-sel" onchange="impSetMap('qr',this.value)">${colOpts(map.qr??-1)}</select>
     </div>
     <div class="imp-stat"><b>${recs.length}명</b> 인식${warn?'':' · 확인된 문제 없음'}</div>${warn}
@@ -1708,13 +1793,13 @@ function impApply(){
   // 행사명 열이 있으면 가장 많이 쓰인 값을 행사명 칸에 넣고, 행사명이 여러 종류면 사람마다 자기 행사명을 유지한다
   const cnt={};recs.forEach(r=>{if(r.event)cnt[r.event]=(cnt[r.event]||0)+1;});
   const evs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),multiEv=evs.length>1;
-  dir=recs.map(r=>({first:r.first,last:r.last,affil:r.affil,...(multiEv&&r.event?{event:r.event}:{}),...(r.qr?{qr:r.qr}:{})}));
+  dir=recs.map(r=>({first:r.first,last:r.last,affil:r.affil,...(multiEv&&r.event?{event:r.event}:{}),...(r.qr?{qr:r.qr}:{}),...(r.role?{role:r.role}:{})}));
   if(evs.length)document.getElementById('ev-inp').value=evs[0];
   ci=0;switchMode('direct');syncRows();
   toast(recs.length+'명을 명단에 넣었어요'+(multiEv?` · 행사 ${evs.length}종`:'')+qrFound(recs)+autoNameStyle(recs));
 }
 // 명단에 QR 값이 있는데 체크인 QR이 꺼져 있으면 알려준다
-function qrFound(recs){const n=recs.filter(r=>r.qr).length;return n?` · QR 값 ${n}개`+(qrCfg.ci?'':' (‘뒷면 · QR’에서 켜세요)'):'';}
+function qrFound(recs){const n=recs.filter(r=>r.qr).length,k=new Set(recs.map(r=>roleKey(r.role)).filter(Boolean)).size;return (n?` · QR 값 ${n}개`+(qrCfg.ci?'':' (‘뒷면 · QR’에서 켜세요)'):'')+(k?` · 구분 ${k}종`+(roleOn()?'':' (‘역할 구분’ 템플릿에서 보여요)'):'');}
 
 function parseSheetUrl(u){
   const gid=(u.match(/[#&?]gid=(\d+)/)||[])[1]||'',q=gid?'&gid='+gid:'';
@@ -1876,7 +1961,7 @@ function initGrid(){
   const set=BGS[bgT],grid=document.getElementById('bg-grid');grid.innerHTML='';
   
   // 썸네일 생성 로직
-  const items = set.imgs || set.colors;
+  const items = set.thumbs || set.imgs || set.colors;
   items.forEach((item,i)=>{
     const d=document.createElement('div');d.className='bg-thumb'+(i===0?' active':'');d.onclick=()=>selBg(i);
     
@@ -1895,10 +1980,47 @@ function selBg(i,silent=false){
     imgEl.style.display = 'block';
     imgEl.style.objectFit = 'fill';
     imgEl.src = BGS[bgT].imgs[i];
-    if(tpl==='F') render();
+    if(tpl==='F'||tpl in N_K) render();
     if(!silent)toast('배경 '+(i+1)+' 적용됨');
 }
-function switchBgType(t){bgT=t;bgI=0;document.querySelectorAll('.bg-tab').forEach(el=>el.classList.toggle('active',el.id==='bgt-'+t));initGrid();selBg(0,true);setTpl(BGS[t].tpl);toast(t+'타입 적용됨');}
+function switchBgType(t){bgT=t;bgI=0;tileSel();initGrid();selBg(0,true);setTpl(BGS[t].tpl);toast('‘'+TPL_NAMES[t]+'’ 적용됨');}
+const tileSel=()=>document.querySelectorAll('.tp-tile').forEach(el=>{const on=el.dataset.t===bgT;el.classList.toggle('active',on);el.setAttribute('aria-checked',on);});
+// 템플릿 고르기: 실제 명찰을 작게 그려서 보여준다 (옮긴 위치·크기는 반영하지 않은 기본 모습)
+let tiling=false;
+function renderTiles(){
+  const grid=document.getElementById('tp-grid'),ph=getPlaceholders(),keep=bgI;
+  const w=Math.max(40,((grid.clientWidth||360)-4*6)/5-4),k=w/cW;
+  tiling=true;bgI=0;
+  try{
+    grid.innerHTML=Object.keys(TPL_NAMES).map(t=>`<button type="button" class="tp-tile" role="radio" data-t="${t}" id="bgt-${t}" onclick="switchBgType('${t}')" title="${TPL_NAMES[t]}"><span class="tp-pv" style="height:${cH*k}px"><span style="width:${cW}px;height:${cH}px;transform:scale(${k})"><img alt="" src="${BGS[t].imgs[0]}">${buildCardHTML('MIDAS SQUARE',ph.first,ph.last,ph.affil,cW,cH,t,'STAFF')}</span></span><b>${TPL_NAMES[t]}</b></button>`).join('');
+  }finally{tiling=false;bgI=keep;}
+  tileSel();
+}
+// ── 역할 구분: 구분 값마다 색을 정한다. 흔한 이름은 정해진 색, 나머지는 안 쓴 색부터 ──
+const ROLE_COL=[...N_COL,'#191F28'],ROLE_SET={}; // ROLE_SET: 사용자가 직접 고른 색
+const ROLE_KNOWN=[/^(speaker|연사|발표|강연|講者|讲者|講師|讲师)/,/^(staff|스태프|스탭|운영|진행|工作人[員员])/,/^(vip|귀빈|내빈|貴賓|贵宾)/,/^(guest|attendee|participant|참가|참석|일반|來賓|来宾|與會)/,/^(press|media|기자|언론|媒[體体])/,/^(sponsor|partner|후원|협찬|파트너|贊助|赞助)/];
+const roleKey=v=>String(v||'').trim().toLowerCase();
+let roleMap=new Map();
+function roleScan(){
+  const m=new Map();
+  rows.forEach(r=>{const k=roleKey(r.role);if(k){const o=m.get(k);if(o)o.n++;else m.set(k,{label:r.role,n:1,c:-1});}});
+  m.forEach((o,k)=>{o.c=ROLE_SET[k]??ROLE_KNOWN.findIndex(x=>x.test(k));});
+  const used=new Set([...m.values()].map(o=>o.c));
+  m.forEach(o=>{if(o.c<0){let c=ROLE_COL.findIndex((_,i)=>!used.has(i));o.c=c<0?o.label.length%ROLE_COL.length:c;used.add(o.c);}});
+  roleMap=m;
+}
+const roleOn=()=>bgMode==='template'&&tpl==='M';
+const roleDef=()=>document.getElementById('role-def').value.trim();
+function roleUI(){
+  roleScan();
+  const on=roleOn();document.getElementById('role-box').style.display=on?'':'none';document.querySelector('.dt').classList.toggle('role',on);
+  document.getElementById('col-lbl').textContent=on?'구분이 비어 있는 명찰의 색':'색상';
+  if(!on)return;
+  const cs=[...roleMap.values()].map(o=>o.c),same=new Set(cs).size<cs.length;
+  document.getElementById('role-list').innerHTML=[...roleMap].map(([k,o],j)=>`<div class="role-row"><span>${escH(o.label)} <small>${o.n}명</small></span><span class="role-cols">${ROLE_COL.map((c,i)=>`<button type="button" class="role-c${i===o.c?' active':''}" style="background:${c}" aria-label="${escH(o.label)} 색 ${i+1}" onclick="setRoleColor(${j},${i})"></button>`).join('')}</span></div>`).join('')
+    +(same?'<div class="ft-hint" style="margin-top:6px">색이 같은 구분이 있어요. 오른쪽에서 색을 바꿔 주세요.</div>':'');
+}
+function setRoleColor(j,i){ROLE_SET[[...roleMap.keys()][j]]=i;syncRows();}
 
 // ── 패널 등장 애니메이션 헬퍼 ──
 function animatePanel(panel){
@@ -1923,7 +2045,7 @@ function switchBgMode(m){
     animatePanel(tplPanel.querySelector('.panel-inner'));
   } else {
     tpl='custom';
-    applyCustomBg();
+    applyCustomBg();roleUI();
     render();initKrControls();edClamp();
     animatePanel(cusPanel.querySelector('.panel-inner'));
   }
@@ -2051,7 +2173,7 @@ function switchNameStyle(s){
   animatePanel((s==='foreign' ? fPanel : kPanel).querySelector('.panel-inner'));
   // 입력란 placeholder도 표기 방식 따라 갱신
   if(mode==='direct') renderDir();
-  render();
+  render();renderTiles();
   toast(s==='kr'?'상세 표기 적용됨':'기본 표기 적용됨');
 }
 
@@ -2079,7 +2201,7 @@ function resetKrCtrl(field){
 
 function setTpl(t){
   tpl=t;
-  render();initKrControls();edClamp();
+  roleUI();render();initKrControls();edClamp();
 }
 
 
@@ -2093,15 +2215,15 @@ function applySize(){
   BGS.C.imgs = buildCBgs(cH);
   BGS.D.imgs = buildDBgs(cH);
   BGS.E.imgs = buildEBgs(cH);
-  BGS.F.imgs = buildFBgs(cH);
-  if(bgMode==='template'&&(bgT==='C'||bgT==='D'||bgT==='E'||bgT==='F')){selBg(bgI,true);}
+  BGS.F.imgs = buildFBgs(cH);setNewBgs(cW,cH);
+  if(bgMode==='template'&&bgT!=='A'&&bgT!=='B'&&bgT!=='G'){selBg(bgI,true);}renderTiles();
   edSelect(null);render();edClamp();toast(cWm+' × '+cHm+' mm 적용됨');
 }
 function resetSize(){document.getElementById('sz-w').value='';document.getElementById('sz-h').value='';cW=298;cH=420;cWm=105;cHm=148;const card=document.getElementById('badge-card');card.style.width='298px';card.style.height='420px';document.querySelectorAll('.bg-thumb').forEach(el=>{el.style.aspectRatio='';});document.getElementById('sz-badge').textContent='105 × 148 mm (298 × 420 px)';BGS.C.imgs = buildCBgs(420);
   BGS.D.imgs = buildDBgs(420);
   BGS.E.imgs = buildEBgs(420);
-  BGS.F.imgs = buildFBgs(420);
-  if(bgMode==='template'&&(bgT==='C'||bgT==='D'||bgT==='E'||bgT==='F')){selBg(bgI,true);}
+  BGS.F.imgs = buildFBgs(420);setNewBgs(298,420);
+  if(bgMode==='template'&&bgT!=='A'&&bgT!=='B'&&bgT!=='G'){selBg(bgI,true);}renderTiles();
   edSelect(null);render();edClamp();toast('기본 사이즈로 초기화');}
 
 function render(){
@@ -2114,7 +2236,8 @@ function render(){
     event:r.event||ev||(blank?'MIDAS SQUARE 1991':''),
     first:blank?ph.first:tr(r.first),
     last:blank?ph.last:tr(r.last),
-    affil:blank?ph.affil:tr(r.affil)
+    affil:blank?ph.affil:tr(r.affil),
+    role:r.role||''
   };
 
   const inner = document.getElementById('badge-card-inner');
@@ -2123,11 +2246,11 @@ function render(){
     // 빈 미리보기: 모든 요소 표시(체크박스 토글 무시) → CSS가 회색톤 적용
     const prev={se:customShowEvent, sl:customShowLogo};
     customShowEvent=true; customShowLogo=true;
-    inner.innerHTML = buildCardHTML(d.event, d.first, d.last, d.affil, cW, cH, tpl);
+    inner.innerHTML = buildCardHTML(d.event, d.first, d.last, d.affil, cW, cH, tpl, d.role);
     customShowEvent=prev.se; customShowLogo=prev.sl;
     inner.classList.add('preview-placeholder');
   } else {
-    inner.innerHTML = buildCardHTML(d.event, d.first, d.last, d.affil, cW, cH, tpl);
+    inner.innerHTML = buildCardHTML(d.event, d.first, d.last, d.affil, cW, cH, tpl, d.role);
     inner.classList.remove('preview-placeholder');
   }
   renderBack();
@@ -2374,6 +2497,7 @@ async function confirmExport(){
       warns.push(`■ 이름이 비어 있는 명찰 ${noName.length}장\n· `+noName.slice(0,10).map(x=>`${x.i+1}번`).join(', ')+(noName.length>10?' 외':''));
     }
     if(backBad.length)warns.push(`■ 뒷면에 어떤 지정 폰트에도 없는 글자가 있어요: ${backBad.slice(0,10).join(' ')}`);
+    if(roleOn()&&!roleDef()){const no=list.filter(r=>!r.role).length;if(no)warns.push(`■ 구분이 비어 있어 색 띠만 나오는 명찰 ${no}장`);}
     warns.push(...backWarnings(list));
     if(warns.length&&!confirm(`생성 전 검사에서 확인할 내용이 있어요.\n\n${warns.join('\n\n')}\n\n그래도 PDF를 만들까요?`))return;
     btn.textContent='생성 중...';
@@ -2438,7 +2562,7 @@ function showResult(r){
   const [w,h]=dpiPx();
   const evs=[...new Set(r.list.map(x=>x.event).filter(Boolean))];
   const styleLbl=nameStyle==='kr'?'상세 (이름 한 줄 · 크기·위치 직접 조절)':(nmOrd==='lf'?'기본 (성 이름 한 줄)':'기본 (이름 / 성 두 줄)');
-  const bgLbl=bgMode==='custom'?'직접 업로드한 배경':`템플릿 ${bgT}-${bgI+1}`;
+  const bgLbl=bgMode==='custom'?'직접 업로드한 배경':`템플릿 ‘${TPL_NAMES[bgT]}’ ${roleOn()&&roleMap.size?`· 구분 ${roleMap.size}종`:`· 색상 ${bgI+1}`}`;
 
   const rowsH=[
     ['명찰',`<b>${r.count.toLocaleString()}명</b> <small>· ${r.pages.toLocaleString()}페이지${r.layout==='duo'?' (A4 가로에 2장씩)':' (명찰 크기 페이지에 1장씩)'}${r.back?' · 양면':''}</small>`],
@@ -2466,14 +2590,15 @@ function showResult(r){
 // -------------------------------------------------------------
 // [렌더링 로직 통합] 미리보기와 PDF가 100% 동일한 HTML을 사용합니다.
 // -------------------------------------------------------------
-function buildCardHTML(evText, firstText, lastText, affilText, W, H, t) {
+function buildCardHTML(evText, firstText, lastText, affilText, W, H, t, roleText) {
+    if (t in N_K) return buildNewCard(evText, firstText, lastText, affilText, W, H, t, roleText);
     const s = {fam:elStack('nameFont'), wt:nearestWt(elFont('nameFont'),fontCfg.weight), ls:'-0.01em'};
     const isKR = nameStyle === 'kr';
     const isLF = !isKR && nmOrd === 'lf';
     // 상세(한 줄): 한글·한자 이름은 성+이름 붙여서, 영문 이름은 '이름 성' 띄어쓰기
     const krFull = CJK_NAME.test(lastText+firstText) ? `${lastText}${firstText}` : `${firstText} ${lastText}`.trim();
     // 폰트 크기: 상세 표기는 사용자 지정(명찰 폭을 넘으면 자동 축소), 기본 표기는 자동 계산
-    const p = curPos(), sz = isKR ? krCtrl : bsCtrl, mid = t==='A'||t==='custom'||t==='G';
+    const p = tiling ? POS_DEFAULTS : curPos(), sz = tiling ? (isKR ? KR_FS_DEFAULTS : BS_DEFAULTS) : isKR ? krCtrl : bsCtrl, mid = t==='A'||t==='custom'||t==='G';
     // 옮긴 요소: 제자리에서 이동시키고 다른 요소 위에 그린다. 옮기지 않았으면 아무 스타일도 더하지 않는다
     const moved = k => !!(p[k+'X']||p[k+'Y']);
     const mv = (k,rel=true,base='') => moved(k) ? `${rel?'position:relative;':''}transform:translate(${base?`calc(${base} + ${p[k+'X']}px)`:p[k+'X']+'px'},${p[k+'Y']}px);z-index:3;` : base ? `transform:translateX(${base});` : '';
@@ -2596,9 +2721,61 @@ function buildCardHTML(evText, firstText, lastText, affilText, W, H, t) {
     return html;
 }
 
+// H~M 템플릿. 글자·여백이 명찰 크기(S)에 맞춰 커지고, 이름은 폭과 높이 모두에 맞춰 자동으로 줄어든다
+function buildNewCard(evText, firstText, lastText, affilText, W, H, t, roleText) {
+  const isKR=nameStyle==='kr',g=nGeo(W,H),S=g.S,K=N_K[t],c=bgI,px=n=>Math.round(n*S*10)/10;
+  const p=tiling?POS_DEFAULTS:curPos(),sz=tiling?(isKR?KR_FS_DEFAULTS:BS_DEFAULTS):isKR?krCtrl:bsCtrl,mid=t==='J'||t==='M';
+  const s={fam:elStack('nameFont'),wt:nearestWt(elFont('nameFont'),fontCfg.weight),ls:'-0.02em'};
+  const evFam=elStack('evFont'),evWt=nearestWt(elFont('evFont'),700),afFam=elStack('affilFont'),afWt=nearestWt(elFont('affilFont'),600);
+  const ink='#191F28',sub='#4E5968',onC=nInk(c);
+  const mv=(k,rel=true)=>p[k+'X']||p[k+'Y']?`${rel?'position:relative;':''}transform:translate(${p[k+'X']}px,${p[k+'Y']}px);z-index:3;`:'';
+  const left=t==='I'?g.side+px(22):mid?px(28):px(26),right=t==='I'?px(16):mid?px(28):px(24),inW=W-left-right;
+  const room=(k,max)=>!p[k+'X']?max:Math.max(20,Math.min(max,mid?2*(W/2-Math.abs(p[k+'X']))-6:W-left-p[k+'X']-3));
+  // 로고
+  const lh=p.logoH*S,logoW=lh*47/13,logo=(white,st)=>`<img data-ed="logo" src="${white?LOGO_URI:LOGO_URI_BLK}" style="height:${lh}px;width:${logoW}px;flex-shrink:0;${st}${mv('logo',!st.includes('absolute'))}">`;
+  // 행사명
+  const evMax=t==='I'?H*.9:mid?inW:Math.max(60,inW-logoW-px(14)),evW=t==='I'?evMax:room('ev',evMax),evTxt=t==='I'?evText.replace(/\s+/g,' '):evText;
+  let evFs=Number(sz.evFs)*K.ev*S,evLn=1;
+  if(t==='I'){while(evFs>7&&mW(evTxt.toUpperCase(),evFam,evWt,evFs,'0.05em')>evMax)evFs-=.5;}
+  else{evFs=calcEvFs(evTxt,evFs,evFam,evWt,t==='J'?evW*.9:evW);evLn=Math.max(1,Math.min(2,Math.round(document.getElementById('ME').offsetHeight/(evFs*.95))));}
+  const ev=(col,st='')=>evTxt?`<div data-ed="ev" style="${t==='I'?'white-space:nowrap;letter-spacing:.05em;':`max-width:${evW}px;letter-spacing:${t==='J'?'.06em':'-0.01em'};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;white-space:pre-wrap;`}font-size:${evFs}px;font-weight:${evWt};line-height:1.2;text-transform:uppercase;font-family:${evFam};color:${col};${st}${t==='I'?'':mv('ev')}">${ftHTML(evTxt)}</div>`:'<div></div>';
+  // 소속
+  const afFs=Math.max(7,Number(sz.affilFs)*K.affil*S),afW=room('affil',inW),afLn=affilText?(mW(affilText,afFam,afWt,afFs,'0em')>afW?2:1):0,afH=afLn*afFs*1.3;
+  const affil=(col,gap)=>affilText?`<div data-ed="affil" style="max-width:${afW}px;margin-top:${gap}px;font-size:${afFs}px;line-height:1.3;font-weight:${afWt};font-family:${afFam};color:${col};${mv('affil')}">${ftHTML(affilText)}</div>`:'';
+  // 이름: 한 줄(상세·성+이름·한쪽만 있음) 또는 두 줄
+  const full=CJK_NAME.test(lastText+firstText)?`${lastText}${firstText}`:`${firstText} ${lastText}`.trim();
+  const lines=isKR?[full]:nmOrd==='lf'?[`${lastText} ${firstText}`.trim()]:[firstText,lastText].filter(Boolean);
+  const evH=evTxt?evLn*evFs*1.2:0,hr=t==='J'&&H/S>=300;
+  const free={H:()=>H-g.head-g.bar-px(32)-afH-px(16),I:()=>H-px(80)-afH-px(30),J:()=>H-px(84)-evH-lh-afH-px(hr?84:22),K:()=>H-px(86)-afH-px(8),L:()=>H-2*g.u-px(44)-Math.max(evH,lh)-afH-px(12),M:()=>H-g.role-px(44)-evH-lh-afH-px(26)}[t]();
+  let fs=Math.max(5,Math.min(Number(sz.nameFs)*K.name*S,free/(Math.max(1,lines.length)*1.12)));
+  const nmW=room('name',inW);while(fs>5&&lines.some(x=>mW(x,s.fam,s.wt,fs,s.ls)>nmW))fs-=.5;
+  const name=col=>lines.map(x=>`<div data-ed="name" style="font-family:${s.fam};font-size:${fs}px;font-weight:${s.wt};line-height:1.05;letter-spacing:${s.ls};white-space:nowrap;padding-bottom:.05em;color:${col};${mv('name')}">${ftHTML(x)}</div>`).join('');
+  const box=(l,tp,r,b,st)=>`<div style="position:absolute;left:${l}px;top:${tp}px;right:${r}px;bottom:${b}px;display:flex;flex-direction:column;box-sizing:border-box;${st}">`;
+  const top=(y,col,white)=>`<div style="position:absolute;left:${left}px;right:${right}px;top:${y}px;display:flex;justify-content:space-between;align-items:flex-start;">${ev(col)}${logo(white,'')}</div>`;
+  const C='justify-content:center;align-items:flex-start;',M='justify-content:space-between;align-items:center;text-align:center;';
+  if(t==='H')return top(Math.min(px(30),Math.max(px(12),(g.head-evH)/2)),onC,c!==3)+box(left,g.head+g.bar+px(16),right,px(16),C)+name(ink)+affil(sub,px(16))+'</div>';
+  if(t==='I'){
+    const x=p.evX,y=p.evY;
+    return `<div style="position:absolute;left:${g.side/2}px;top:50%;width:0;height:0;${x||y?'z-index:3;':''}">`+ev(onC,`position:absolute;left:0;top:0;transform:translate(-50%,-50%) translate(${x}px,${y}px) rotate(-90deg);`)+'</div>'
+      +logo(false,`position:absolute;right:${px(24)}px;top:${px(30)}px;`)+box(left,px(56),right,px(24),C)+name(ink)+`<div style="width:${px(36)}px;height:${px(4)}px;margin-top:${px(12)}px;background:${N_COL[c]};"></div>`+affil(sub,px(14))+'</div>';
+  }
+  if(t==='J'){
+    const line=m=>hr?`<div style="width:${px(60)}px;height:1px;margin:${m};background:${N_DARK[c]};"></div>`:'';
+    return box(left,px(hr?58:34),right,px(hr?42:34),M)+ev(N_DARK[c])+`<div style="display:flex;flex-direction:column;align-items:center;">${line(`0 0 ${px(26)}px`)}${name(ink)}${line(`${px(26)}px 0 0`)}${affil(sub,px(hr?18:6))}</div>`+logo(false,'')+'</div>';
+  }
+  if(t==='K')return top(px(30),onC,c!==3)+box(left,px(58),right,px(28),'justify-content:flex-end;align-items:flex-start;')+name('#fff')+affil('rgba(255,255,255,.9)',px(8))+'</div>';
+  if(t==='L')return top(2*g.u+px(18),ink,false)+box(left,2*g.u+px(26)+Math.max(evH,lh),right,px(18),C)+name(ink)+affil(sub,px(12))+'</div>';
+  // M: 역할 구분
+  const own=String(roleText||'').trim(),role=own||(tiling?'':roleDef()),rc=tiling?N_COL[0]:own?ROLE_COL[roleMap.get(roleKey(own))?.c??c]:N_COL[c];
+  let rf=Math.min(Number(p.roleFs)*S,g.role*.66);const rW=Math.max(20,2*(W/2-Math.abs(p.roleX))-px(p.roleX?6:32));
+  while(rf>8&&mW(role,s.fam,s.wt,rf,'0.03em')>rW)rf-=.5;
+  return box(left,px(28),right,g.role+px(16),M)+ev(sub)+`<div style="display:flex;flex-direction:column;align-items:center;">${name(ink)}${affil(sub,px(10))}</div>`+logo(false,'')+'</div>'
+    +`<div style="position:absolute;left:0;right:0;bottom:0;height:${g.role}px;background:${rc};display:flex;align-items:center;justify-content:center;">`+(role?`<div data-ed="role" style="font-family:${s.fam};font-size:${rf}px;font-weight:${s.wt};line-height:1.2;letter-spacing:.03em;white-space:nowrap;color:${nInk(N_COL.indexOf(rc))};${mv('role')}">${ftHTML(role)}</div>`:'')+'</div>';
+}
+
 async function renderCanvasImage(r) {
   const evText = r.event || getEv();
-  const htmlStr = buildCardHTML(evText, r.first, r.last, r.affil, cW, cH, tpl);
+  const htmlStr = buildCardHTML(evText, r.first, r.last, r.affil, cW, cH, tpl, r.role);
   
   const wrap = document.createElement('div');
   wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + cW + 'px;height:' + cH + 'px;overflow:hidden;background:#fff;';
@@ -2779,7 +2956,7 @@ function fontInstalled(n){
 //  pc:    어떤 지정 폰트에도 없어 PC 기본 폰트로 찍히는 글자 (PC마다 달라짐 → 확인 필요)
 const backText=()=>back.mode==='none'?'':[back.mode==='agenda'?back.title+back.text+back.note:'',qrCfg.ci?qrCfg.ciLabel:'',qrCfg.ld?qrCfg.ldLabel:''].join('');
 async function prepareFontsFor(list){
-  const all=list.map(r=>[r.event,r.first,r.last,r.affil].join(' ')).join(' ')+' '+getEv()+' '+backText();
+  const all=list.map(r=>[r.event,r.first,r.last,r.affil,r.role].join(' ')).join(' ')+' '+getEv()+' '+roleDef()+' '+backText();
   const fonts=[...new Set([fontCfg.main,elFont('nameFont'),elFont('affilFont'),elFont('evFont'),...FALLBACK_FONTS])];
   const loads=fonts.flatMap(n=>[[n,nearestWt(n,fontCfg.weight)],[n,500],[n,600],[n,nearestWt(n,700)]]);
   await Promise.all(loads.map(([n,w])=>document.fonts.load(`${w} 40px ${qf(n)}`,all).catch(()=>{})));
@@ -2787,7 +2964,7 @@ async function prepareFontsFor(list){
   glyphCache.clear(); // 폰트를 새로 받았으니 이전 판별 결과는 버린다
   const subst=[],pc=[];
   list.forEach((r,i)=>{
-    const fields=[[r.first+r.last,'nameFont',nearestWt(elFont('nameFont'),fontCfg.weight)],[r.affil,'affilFont',500],[r.event||getEv(),'evFont',600]];
+    const fields=[[r.first+r.last,'nameFont',nearestWt(elFont('nameFont'),fontCfg.weight)],[r.affil,'affilFont',500],[r.event||getEv(),'evFont',600],...(roleOn()?[[r.role||roleDef(),'nameFont',nearestWt(elFont('nameFont'),fontCfg.weight)]]:[])];
     const notMain=[],noFont=[];
     fields.forEach(([txt,k,w])=>{
       [...new Set([...String(txt||'')].filter(c=>c.trim()))].forEach(c=>{
@@ -2837,13 +3014,16 @@ let tt=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1200);}
 // ── 미리보기에서 바로 편집 (끌기·크기 조절은 Moveable, 글자 수정·되돌리기는 자체 구현) ──
 // 명찰 요소(data-ed) 위에 투명한 조작 상자를 겹친다. 명찰 HTML은 render()가 매번 새로 그리므로 조작 상자는 명찰 밖(#ed-boxes)에 둔다.
-const ED={name:{label:'이름',fs:'nameFs',min:16,max:100,step:1},affil:{label:'소속',fs:'affilFs',min:8,max:40,step:1},ev:{label:'행사명',fs:'evFs',min:8,max:30,step:.5},logo:{label:'로고',fs:'logoH',min:8,max:60,step:1}};
+const ED={name:{label:'이름',fs:'nameFs',min:16,max:100,step:1},affil:{label:'소속',fs:'affilFs',min:8,max:40,step:1},ev:{label:'행사명',fs:'evFs',min:8,max:30,step:.5},logo:{label:'로고',fs:'logoH',min:8,max:60,step:1},role:{label:'구분',fs:'roleFs',min:14,max:80,step:1}};
+const edInPos=k=>ED[k].fs in POS_DEFAULTS; // 로고·구분의 크기는 위치와 함께 템플릿별로 기억
+const edScale=k=>tpl in N_K?nGeo(cW,cH).S*(N_K[tpl][k]||1):1; // 화면 크기 = 설정값 × 배율
+const edMid=k=>['A','G','custom','J','M'].includes(tpl)||(tpl==='I'&&k==='ev');
 const ED_PAD=4; // 명찰 가장자리와 남길 간격(px)
 let edDown=false,edSel=null,edMv=null,edDrag=null,edUndo=[],edRedo=[],edPop=null;
 const edBox=k=>document.querySelector(`#ed-boxes [data-k="${k}"]`);
 const edSizes=()=>nameStyle==='kr'?krCtrl:bsCtrl;
-const edGetFs=k=>k==='logo'?curPos().logoH:edSizes()[ED[k].fs];
-function edSetFs(k,v){const d=ED[k];v=Math.max(d.min,Math.min(d.max,Math.round(v/d.step)*d.step));if(k==='logo')curPos().logoH=v;else edSizes()[d.fs]=v;}
+const edGetFs=k=>(edInPos(k)?curPos():edSizes())[ED[k].fs];
+function edSetFs(k,v){const d=ED[k];v=Math.max(d.min,Math.min(d.max,Math.round(v/d.step)*d.step));(edInPos(k)?curPos():edSizes())[d.fs]=v;}
 const edSnap=()=>JSON.stringify({pos:posBy,bs:bsCtrl,kr:Object.fromEntries(Object.keys(KR_FS_DEFAULTS).map(k=>[k,krCtrl[k]]))});
 function edPush(e){
   const last=edUndo[edUndo.length-1];
@@ -2854,9 +3034,9 @@ function edPush(e){
 // 배치를 바꾸는 작업을 실행하고 되돌리기에 기록
 function edDo(fn,tag){const a=edSnap();fn();initKrControls();render();const b=edSnap();if(a!==b)edPush({a,b,tag,t:Date.now()});}
 function edApply(e,k){
-  if(e.row||e.evTxt){
+  if(e.row||e.el){
     if(e.row){if(!dir.includes(e.row))return false;Object.assign(e.row,e[k]);ci=dir.indexOf(e.row);}
-    else document.getElementById('ev-inp').value=e[k];
+    else document.getElementById(e.el).value=e[k];
     if(mode==='direct')renderDir();
     syncRows();
   }else{const s=JSON.parse(e[k]);posBy=s.pos;bsCtrl=s.bs;Object.assign(krCtrl,s.kr);initKrControls();render();}
@@ -2923,7 +3103,7 @@ function edMake(){
   .on('resize',e=>{
     const d=edDrag;if(!d)return;
     // 마우스가 대각선 방향으로 움직인 만큼 키운다. 가운데 정렬 요소는 양쪽으로 커지므로 두 배로 계산해야 손잡이가 마우스를 따라온다
-    const mid=tpl==='A'||tpl==='G'||tpl==='custom',[ux,uy]=e.direction;
+    const mid=edMid(d.k),[ux,uy]=e.direction;
     const r=1+(mid?2:1)*((e.clientX-d.cx)*ux*d.w+(e.clientY-d.cy)*uy*d.h)/(d.w*d.w+d.h*d.h),v=d.fs*r;
     // 긴 이름이라 자동으로 줄어든 상태에서 키울 때, 이름이 짧은 다른 명찰의 글자가 오히려 작아지지 않게 한다
     edSetFs(d.k,r>=1?Math.max(d.set,v):v);initKrControls();render();
@@ -2931,7 +3111,7 @@ function edMake(){
   .on('resizeEnd',edEnd);
 }
 // 화면에 실제로 그려진 크기 (이름·행사명은 폭에 맞춰 자동으로 줄어들 수 있다)
-function edShownFs(k){const el=document.querySelector(`#badge-card-inner [data-ed="${k}"]`);return k==='logo'||!el?edGetFs(k):parseFloat(el.style.fontSize);}
+function edShownFs(k){const el=document.querySelector(`#badge-card-inner [data-ed="${k}"]`);return k==='logo'||!el?edGetFs(k):parseFloat(el.style.fontSize)/edScale(k);}
 function edEnd(){
   const d=edDrag;edDrag=null;if(!d)return;
   if(d.size)edClamp(d.k);
@@ -2965,14 +3145,14 @@ function edClamp(key){
 function edOpen(k){
   if(!k||k==='logo')return;
   edSelect(k);edClosePop(true);
-  const row=dir[ci],own=k==='ev'&&row&&row.event,evEl=document.getElementById('ev-inp'),ph=getPlaceholders();
-  const fl=k==='name'?(nameStyle==='kr'?[['last','성'],['first','이름']]:[['first','이름'],['last','성']]):k==='affil'?[['affil','소속']]:[['event','행사명']];
-  if(!row&&k!=='ev')return;
-  const before=k==='ev'&&!own?evEl.value:Object.fromEntries(fl.map(([f])=>[f,row[f]||'']));
+  const row=dir[ci],fld={ev:'event',role:'role'}[k],sh=fld&&!(row&&row[fld])?(k==='ev'?'ev-inp':'role-def'):null,shEl=sh&&document.getElementById(sh),ph=getPlaceholders(); // sh: 여러 명찰이 같이 쓰는 칸
+  const fl=k==='name'?(nameStyle==='kr'?[['last','성'],['first','이름']]:[['first','이름'],['last','성']]):k==='affil'?[['affil','소속']]:k==='role'?[['role','구분']]:[['event','행사명']];
+  if(!row&&!sh)return;
+  const before=sh?shEl.value:Object.fromEntries(fl.map(([f])=>[f,row[f]||'']));
   const el=document.getElementById('ed-pop');
-  el.innerHTML=`<div class="ed-pop-f">`+fl.map(([f,l])=>{const v=escH(k==='ev'&&!own?evEl.value:row[f]||''),a=`data-f="${f}" aria-label="${l}" placeholder="${escH(ph[f]||'')}"`;return `<label><span>${l}</span>${k==='ev'?`<textarea rows="2" ${a}>${v}</textarea>`:`<input ${a} value="${v}">`}</label>`;}).join('')
-    +`</div><div class="ed-pop-b"><small>${k==='ev'&&!own?'모든 명찰에 적용돼요':'이 명찰에만 적용돼요'}</small><button type="button" onclick="edClosePop(false)">취소</button><button type="button" class="ok" onclick="edClosePop(true)">완료</button></div>`;
-  edPop={k,row:k==='ev'&&!own?null:row,before};
+  el.innerHTML=`<div class="ed-pop-f">`+fl.map(([f,l])=>{const v=escH(sh?shEl.value:row[f]||''),a=`data-f="${f}" aria-label="${l}" placeholder="${escH(ph[f]||'')}"`;return `<label><span>${l}</span>${k==='ev'?`<textarea rows="2" ${a}>${v}</textarea>`:`<input ${a} value="${v}">`}</label>`;}).join('')
+    +`</div><div class="ed-pop-b"><small>${sh==='role-def'?'구분이 빈 명찰에 모두 적용':sh?'모든 명찰에 적용돼요':'이 명찰에만 적용돼요'}</small><button type="button" onclick="edClosePop(false)">취소</button><button type="button" class="ok" onclick="edClosePop(true)">완료</button></div>`;
+  edPop={k,row:sh?null:row,el:sh,before};
   el.style.display='block';
   const r=edRect(k)||{x:0,y:0,w:0,h:0},below=r.y+r.h+14;
   el.style.left=Math.round(r.x+r.w/2-el.offsetWidth/2)+'px';
@@ -2992,16 +3172,16 @@ function edType(f,v){
   if(!edPop)return;
   if(edPop.row){
     edPop.row[f]=v;
-    const j=['first','last','affil'].indexOf(f),tr=document.querySelectorAll('#dt-body tr')[dir.indexOf(edPop.row)];
+    const j=['first','last','affil','role'].indexOf(f),tr=document.querySelectorAll('#dt-body tr')[dir.indexOf(edPop.row)];
     if(j>=0&&tr)tr.querySelectorAll('.ci')[j].value=v;
-  }else document.getElementById('ev-inp').value=v;
+  }else document.getElementById(edPop.el).value=v;
   syncRows();
 }
 function edClosePop(keep){
   const p=edPop;if(!p)return;edPop=null;
   const el=document.getElementById('ed-pop');el.style.display='none';el.innerHTML='';
-  const now=()=>p.row?Object.fromEntries(Object.keys(p.before).map(f=>[f,p.row[f]||''])):document.getElementById('ev-inp').value;
-  const e=p.row?{row:p.row,a:p.before,b:now()}:{evTxt:true,a:p.before,b:now()};
+  const now=()=>p.row?Object.fromEntries(Object.keys(p.before).map(f=>[f,p.row[f]||''])):document.getElementById(p.el).value;
+  const e=p.row?{row:p.row,a:p.before,b:now()}:{el:p.el,a:p.before,b:now()};
   if(JSON.stringify(e.a)===JSON.stringify(e.b))return;
   if(keep)edPush({...e,t:Date.now()});
   else{const c=ci;edApply(e,'a');ci=c;render();}
@@ -3073,7 +3253,8 @@ const GUIDE=[
 {nav:'배경 선택',title:'3. 배경 고르기',lead:'준비된 템플릿을 쓰거나, 디자인한 배경 파일을 직접 올릴 수 있어요.',target:'배경 선택',
  ill:`<div class="gi-chips"><div class="gi-chip on">템플릿</div><div class="gi-chip">직접 업로드</div></div>
   <div class="gi-swatches"><div class="gi-sw on" style="--c:#10B981"></div><div class="gi-sw" style="--c:#EAB308"></div><div class="gi-sw" style="--c:#7C3AED"></div><div class="gi-sw" style="--c:#F43F5E"></div><div class="gi-sw" style="--c:#3B82F6"></div><div class="gi-sw" style="--c:#F97316"></div></div>`,
- items:[['A','<b>템플릿</b> — A~G 묶음 중 하나를 고른 뒤 아래 썸네일에서 색을 선택하세요.'],
+ items:[['A','<b>템플릿</b> — 명찰 모양을 보고 하나를 고른 뒤 아래에서 색을 선택하세요.'],
+  ['★','<b>역할 구분</b> 템플릿을 고르면 명단 표에 <b>구분</b> 칸이 생겨요. 연사, 스태프, VIP처럼 적으면 사람마다 띠의 문구와 색이 바뀌어요.'],
   ['B','<b>직접 업로드</b> — PNG·JPG·PDF 배경을 올려요. 행사명·회사 로고 표시 여부와 글자색(화이트/블랙)을 정할 수 있어요.']],
  tips:[['','배경 파일은 <b>명찰 사이즈와 같은 비율</b>로 만들어야 잘리거나 늘어나지 않아요. (기본 A6 = 105 × 148 mm)']]},
 {nav:'행사명 · 사이즈',title:'4. 행사명과 명찰 사이즈',lead:'모든 명찰에 똑같이 들어가는 정보예요.',target:'행사명',
